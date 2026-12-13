@@ -4,9 +4,13 @@ import SectionHeader from "./common/SectionHeader";
 
 // Mirrors the Skills section of the resume PDFs in public/.
 const SKILL_GROUPS = {
-  backend: ["PHP 8", "Laravel", "Magento 2 / Adobe Commerce", "Java / Spring Boot", "C# / .NET", "Python", "OOP", "Design patterns"],
+  ecommerce: [
+    "Shopify", "Liquid", "Horizon theme", "Magento 2 / Adobe Commerce", "Hyvä Theme", "Bagisto", "Adyen / Apple Pay", "PayPal",
+    "Multilingual and RTL stores",
+  ],
+  backend: ["PHP 8", "Laravel", "Java / Spring Boot", "C# / .NET", "Python", "OOP", "Design patterns"],
   frontend: [
-    "React", "JavaScript (ES6+)", "Alpine.js", "Tailwind CSS", "Hyvä Theme", "Knockout.js", "HTML5 / CSS3", "Responsive design",
+    "React", "JavaScript (ES6+)", "Alpine.js", "Tailwind CSS", "Knockout.js", "HTML5 / CSS3", "Responsive design",
   ],
   apis: ["REST API design", "OAuth2 / JWT", "Microsoft Entra ID SSO", "RBAC", "Third-party integrations (Amplience, Adyen)"],
   data: ["MySQL (query and index tuning)", "Elasticsearch / OpenSearch", "Redis", "Varnish", "Caching strategy"],
@@ -15,14 +19,14 @@ const SKILL_GROUPS = {
 };
 
 // Row order. Practices and spoken languages are set quieter than the tools.
-const ORDER = ["backend", "frontend", "apis", "data", "devops", "practices", "languages"];
+const ORDER = ["ecommerce", "backend", "frontend", "apis", "data", "devops", "practices", "languages"];
 const QUIET = new Set(["practices", "languages"]);
 
 // Brand icons are ~65 kB of SVG paths, so they load in their own chunk once the
 // page is idle. Until then each chip keeps an icon-sized gap (no layout shift).
 const loadIcons = () => import("./skills/skillIcons");
 const HAS_ICON = new Set([
-  "PHP 8", "Laravel", "Magento 2 / Adobe Commerce", "Java / Spring Boot", "C# / .NET", "Python", "React",
+  "Shopify", "Adyen / Apple Pay", "PayPal", "PHP 8", "Laravel", "Magento 2 / Adobe Commerce", "Java / Spring Boot", "C# / .NET", "Python", "React",
   "JavaScript (ES6+)", "Alpine.js", "Tailwind CSS", "HTML5 / CSS3", "OAuth2 / JWT", "MySQL (query and index tuning)",
   "Elasticsearch / OpenSearch", "Redis", "Docker", "Git / GitHub", "CI/CD pipelines", "Nginx", "Linux (Ubuntu)", "Composer",
 ]);

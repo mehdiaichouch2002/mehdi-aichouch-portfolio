@@ -7,7 +7,7 @@ describe("App smoke test", () => {
     render(<App />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: /full-stack developer\. from the database to the checkout/i })
+      screen.getByRole("heading", { level: 1, name: /shopify\s& magento developer\. from the database to the checkout/i })
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^work$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^skills$/i })).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe("Language switcher", () => {
     fireEvent.click(screen.getAllByRole("link", { name: "Français" })[0]);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: /développeur full-stack\. de la donnée au panier/i })
+      screen.getByRole("heading", { level: 1, name: /développeur shopify\s& magento\. de la donnée au panier/i })
     ).toBeInTheDocument();
   });
 
@@ -88,13 +88,13 @@ describe("SEO", () => {
   test("each language has its own URL and title", () => {
     render(<App />);
     expect(window.location.pathname).toBe("/");
-    expect(document.title).toMatch(/^Mehdi Aichouch \| Full-Stack Developer/);
+    expect(document.title).toMatch(/^Mehdi Aichouch \| Shopify & Magento 2 Developer/);
 
     fireEvent.click(screen.getAllByRole("link", { name: "Français" })[0]);
 
     expect(window.location.pathname).toBe("/fr");
     expect(document.documentElement.lang).toBe("fr");
-    expect(document.title).toMatch(/^Mehdi Aichouch \| Développeur Full-Stack/);
+    expect(document.title).toMatch(/^Mehdi Aichouch \| Développeur Shopify & Magento 2/);
   });
 
   test("opens in French at /fr", () => {

@@ -1,11 +1,14 @@
 import {
   SiComposer, SiDocker, SiDotnet, SiElasticsearch, SiGithub, SiGithubactions, SiHtml5, SiJavascript,
   SiJsonwebtokens, SiLaravel, SiMagento, SiMysql, SiNginx, SiPhp, SiPython, SiReact, SiRedis, SiSpringboot,
-  SiTailwindcss, SiUbuntu, SiAlpinedotjs,
+  SiTailwindcss, SiUbuntu, SiAlpinedotjs, SiShopify, SiAdyen, SiPaypal,
 } from "react-icons/si";
 
 // Brand marks (inline SVG) where one exists; other skills show as plain text
 export const ICONS = {
+  Shopify: SiShopify,
+  "Adyen / Apple Pay": SiAdyen,
+  PayPal: SiPaypal,
   "PHP 8": SiPhp,
   Laravel: SiLaravel,
   "Magento 2 / Adobe Commerce": SiMagento,
@@ -31,8 +34,11 @@ export const ICONS = {
 
 
 // Brand colours, lightened where the official one would vanish on the dark page
-// (GitHub and JWT are black, .NET, Python, MySQL, Elastic and Composer too dark)
+// (GitHub and JWT are black, .NET, Python, MySQL, Elastic, Composer and PayPal too dark)
 export const COLORS = {
+  Shopify: "#95BF47",
+  "Adyen / Apple Pay": "#0ABF53",
+  PayPal: "#3B9BE8",
   "PHP 8": "#8892BF",
   Laravel: "#FF2D20",
   "Magento 2 / Adobe Commerce": "#EE672F",

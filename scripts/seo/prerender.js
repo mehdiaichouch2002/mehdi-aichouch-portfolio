@@ -94,7 +94,7 @@ try {
 }
 
 const KNOWS_ABOUT = [
-  "Full-stack web development", "E-commerce development", "Magento 2", "Adobe Commerce", "PHP", "Laravel", "React",
+  "Shopify", "Shopify themes", "Liquid", "Full-stack web development", "E-commerce development", "Magento 2", "Adobe Commerce", "PHP", "Laravel", "React",
   "JavaScript", "MySQL", "REST APIs", "Hyvä Themes", "Alpine.js", "Tailwind CSS", "Elasticsearch", "Redis", "Varnish",
   "Docker", "CI/CD", "B2B e-commerce", "Web performance optimization",
 ];
@@ -167,7 +167,7 @@ const jsonLd = (lang) => {
           caption: t.about.photoAlt,
         },
         jobTitle: t.seo.jobTitle,
-        description: t.about.lead,
+        description: t.seo.bio,
         // Other people share this name: say which one this is, in one line and in data
         disambiguatingDescription: t.seo.disambiguation,
         nationality: { "@type": "Country", name: "Morocco" },
@@ -176,7 +176,7 @@ const jsonLd = (lang) => {
           "@type": "Occupation",
           name: t.seo.jobTitle,
           occupationLocation: { "@type": "City", name: "Fès" },
-          skills: "Magento 2, Adobe Commerce, PHP, Laravel, React, JavaScript, MySQL, REST APIs, Hyvä",
+          skills: "Shopify, Liquid, Magento 2, Adobe Commerce, PHP, Laravel, React, JavaScript, MySQL, REST APIs, Hyvä",
         },
         email: `mailto:${EMAIL}`,
         address: { "@type": "PostalAddress", addressLocality: "Fès", addressRegion: "Fès-Meknès", addressCountry: "MA" },

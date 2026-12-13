@@ -2,12 +2,14 @@ const translations = {
   en: {
     // <title> and meta description (scripts/seo/prerender.js writes them into the HTML)
     seo: {
-      title: "Mehdi Aichouch | Full-Stack Developer & Magento 2 Specialist",
+      title: "Mehdi Aichouch | Shopify & Magento 2 Developer",
       description:
-        "Official portfolio of Mehdi Aichouch, full-stack developer in Fès, Morocco. Magento 2 / Adobe Commerce, PHP, Laravel and React for international e-commerce.",
-      jobTitle: "Full-Stack Developer",
+        "Portfolio of Mehdi Aichouch, Shopify and Magento 2 developer in Fès, Morocco: fast online stores from the database to the checkout, with Laravel and React.",
+      jobTitle: "Shopify & Magento Developer",
       // One line that tells this Mehdi Aichouch apart from namesakes (Person schema)
-      disambiguation: "Full-stack developer in Fès, Morocco, specialised in Magento 2 / Adobe Commerce, PHP, Laravel and React.",
+      disambiguation: "Shopify and Magento 2 / Adobe Commerce developer in Fès, Morocco, also working with PHP, Laravel and React.",
+      // Factual bio for the Person schema (About itself is written in first person)
+      bio: "Shopify and Magento 2 developer with 3 years on the backend and frontend of international e-commerce platforms for Carhartt WIP, Anita and Edwin Europe (50,000+ monthly users across Europe), and freelance stores in Morocco. PHP 8 with Magento 2 and Laravel, React, Alpine.js and Tailwind CSS, with a strong focus on performance.",
     },
     nav: {
       home: "Home",
@@ -18,18 +20,18 @@ const translations = {
       contact: "Contact",
     },
     home: {
-      headline: ["Full-stack developer.", "From the database to the checkout."],
+      headline: ["Shopify\u00A0& Magento developer.", "From the database to the checkout."], // "&" never starts a line
       eyebrow: "Mehdi Aichouch, based in Fès, Morocco",
       // One phrase per layer of the stack, top to bottom: hovering a phrase lights its layer
       subline: [
-        { layer: "interface", text: "React interfaces" },
+        { layer: "interface", text: "React and Liquid storefronts" },
         ", ",
-        { layer: "commerce", text: "Magento 2 stores" },
+        { layer: "commerce", text: "Shopify and Magento\u00A02 stores" }, // no break inside "Magento 2"
         ", ",
         { layer: "api", text: "Laravel APIs" },
         " and ",
         { layer: "data", text: "the MySQL data behind them" },
-        ", for European brands.",
+        ", in Europe and Morocco.", // longer and the buttons fall below the fold at 1440×720
       ],
       cta: "See my work",
       contactCta: "Get in touch",
@@ -42,20 +44,20 @@ const translations = {
     about: {
       title: "About",
       lead:
-        "I'm Mehdi Aichouch, a full-stack web developer with 3 years on the backend and frontend of international e-commerce platforms for Carhartt WIP, Anita and Edwin Europe, serving 50,000+ monthly users across Europe. Backend in PHP 8 with Magento 2 and Laravel, frontend with React, Alpine.js and Tailwind CSS, with a strong focus on performance.",
+        "I start with the merchant, not the code: how orders arrive, who answers the customers, what slows the team down. I measure before I optimise, because a store is only as fast as its slowest query. I've shipped stores in four languages, Arabic right to left included, and I build every checkout to work on a cheap phone and a slow connection. Shopify or Magento, the goal is the same: a store the team can run without me.",
       photoAlt: "Portrait of Mehdi Aichouch",
       intro:
         "At Cartware / Morocommerce in Fès from 2024 to 2026, freelance since August 2026. Backed by a Bac+3 university diploma in web development frameworks and Java EE, and preparing the Adobe Commerce Developer Professional certification (AD0-E724).",
     },
     timeline: {
       title: "Experience",
-      intro: "Three years of e-commerce in production, at Cartware / Morocommerce and now freelance.",
+      intro: "Three years of Magento in production at Cartware / Morocommerce, then Shopify, Laravel and Next.js sites as a freelancer.",
       educationTitle: "Education",
       certificationTitle: "Certification",
     },
     portfolio: {
       title: "Work",
-      description: "Three Magento stores for European brands, plus client sites, modules and tools.",
+      description: "Magento 2 stores for three European brands, client sites for Moroccan businesses, plus modules and tools.",
       live: "Live",
       role: "My role",
       clientRole: "Magento 2 developer (full-stack) at Cartware / Morocommerce",
@@ -116,6 +118,7 @@ const translations = {
       title: "Skills",
       description: "The stack behind those stores, from the database to the browser.",
       groups: {
+        ecommerce: "E-commerce",
         backend: "Backend",
         frontend: "Frontend",
         apis: "APIs and auth",
@@ -130,7 +133,7 @@ const translations = {
     contact: {
       title: "Contact",
       subtitle:
-        "Hiring for a full-stack, Laravel or Magento role, or need help with a store? Send me a message here or by email.",
+        "Hiring for a Shopify, Magento or full-stack role, or need help with a store? Send me a message here or by email.",
       nameLabel: "Name",
       emailLabel: "Email",
       messageLabel: "Message",
@@ -248,11 +251,12 @@ const translations = {
 
   fr: {
     seo: {
-      title: "Mehdi Aichouch | Développeur Full-Stack & Magento 2",
+      title: "Mehdi Aichouch | Développeur Shopify & Magento 2",
       description:
-        "Portfolio officiel de Mehdi Aichouch, développeur full-stack à Fès, Maroc. Magento 2 / Adobe Commerce, PHP, Laravel et React pour l'e-commerce international.",
-      jobTitle: "Développeur Full-Stack",
-      disambiguation: "Développeur full-stack à Fès, au Maroc, spécialisé en Magento 2 / Adobe Commerce, PHP, Laravel et React.",
+        "Portfolio de Mehdi Aichouch, développeur Shopify et Magento 2 à Fès, au Maroc : des boutiques en ligne rapides, de la donnée au panier, avec Laravel et React.",
+      jobTitle: "Développeur Shopify & Magento",
+      disambiguation: "Développeur Shopify et Magento 2 / Adobe Commerce à Fès, au Maroc, qui travaille aussi avec PHP, Laravel et React.",
+      bio: "Développeur Shopify et Magento 2, 3 ans sur le backend et le frontend de plateformes e-commerce internationales pour Carhartt WIP, Anita et Edwin Europe (50 000+ utilisateurs mensuels en Europe), et des boutiques en freelance au Maroc. PHP 8 avec Magento 2 et Laravel, React, Alpine.js et Tailwind CSS, avec une attention particulière à la performance.",
     },
     nav: {
       home: "Accueil",
@@ -264,17 +268,17 @@ const translations = {
     },
     home: {
       // Forced break: on one line the last line would run over the stack's top layer
-      headline: ["Développeur full-stack.", "De la donnée", "au panier."],
+      headline: ["Développeur Shopify\u00A0& Magento.", "De la donnée", "au panier."],
       eyebrow: "Mehdi Aichouch, basé à Fès, au Maroc",
       subline: [
-        { layer: "interface", text: "Des interfaces React" },
+        { layer: "interface", text: "Des vitrines React et Liquid" },
         ", ",
-        { layer: "commerce", text: "des boutiques Magento 2" },
+        { layer: "commerce", text: "des boutiques Shopify et Magento\u00A02" },
         ", ",
         { layer: "api", text: "des API Laravel" },
         " et ",
         { layer: "data", text: "les données MySQL derrière" },
-        ", pour des marques européennes.",
+        ", en Europe et au Maroc.", // longer and the buttons fall below the fold at 1440×720
       ],
       cta: "Voir mes projets",
       contactCta: "Me contacter",
@@ -287,20 +291,20 @@ const translations = {
     about: {
       title: "À propos",
       lead:
-        "Je suis Mehdi Aichouch, développeur web full-stack, 3 ans d'expérience sur le backend et le frontend de plateformes e-commerce internationales pour Carhartt WIP, Anita et Edwin Europe (50 000+ utilisateurs mensuels en Europe). Backend en PHP 8 avec Magento 2 et Laravel, frontend avec React, Alpine.js et Tailwind CSS, avec une attention particulière à la performance.",
+        "Je commence par le commerçant, pas par le code : comment arrivent les commandes, qui répond aux clients, ce qui ralentit l'équipe. Je mesure avant d'optimiser, parce qu'une boutique n'est jamais plus rapide que sa requête la plus lente. J'ai livré des boutiques en quatre langues, dont l'arabe de droite à gauche, et je conçois chaque panier pour fonctionner sur un téléphone d'entrée de gamme et une connexion lente. Shopify ou Magento, le but reste le même : une boutique que l'équipe fait vivre sans moi.",
       photoAlt: "Portrait de Mehdi Aichouch",
       intro:
         "Chez Cartware / Morocommerce à Fès de 2024 à 2026, en freelance depuis août 2026. Titulaire d'un Diplôme d'Université Bac+3 en frameworks de développement web et Java EE, et en préparation de la certification Adobe Commerce Developer Professional (AD0-E724).",
     },
     timeline: {
       title: "Parcours",
-      intro: "Trois ans d'e-commerce en production, chez Cartware / Morocommerce puis en freelance.",
+      intro: "Trois ans de Magento en production chez Cartware / Morocommerce, puis des sites Shopify, Laravel et Next.js en freelance.",
       educationTitle: "Formation",
       certificationTitle: "Certification",
     },
     portfolio: {
       title: "Projets",
-      description: "Trois boutiques Magento pour des marques européennes, plus des sites clients, des modules et des outils.",
+      description: "Des boutiques Magento 2 pour trois marques européennes, des sites clients pour des entreprises marocaines, plus des modules et des outils.",
       live: "En ligne",
       role: "Mon rôle",
       clientRole: "Développeur Magento 2 (full-stack) chez Cartware / Morocommerce",
@@ -359,6 +363,7 @@ const translations = {
       title: "Compétences",
       description: "La stack derrière ces boutiques, de la base de données au navigateur.",
       groups: {
+        ecommerce: "E-commerce",
         backend: "Backend",
         frontend: "Frontend",
         apis: "API et authentification",
@@ -369,6 +374,8 @@ const translations = {
       },
       // French names for the skills that are words rather than product names (Skills.jsx)
       terms: {
+        "Horizon theme": "Thème Horizon",
+        "Multilingual and RTL stores": "Boutiques multilingues et RTL",
         OOP: "POO",
         "Hyvä Theme": "Thème Hyvä",
         "REST API design": "Conception d'API REST",
@@ -386,7 +393,7 @@ const translations = {
     contact: {
       title: "Contact",
       subtitle:
-        "Vous recrutez pour un poste full-stack, Laravel ou Magento, ou vous avez besoin d'aide sur une boutique ? Écrivez-moi ici ou par email.",
+        "Vous recrutez pour un poste Shopify, Magento ou full-stack, ou vous avez besoin d'aide sur une boutique ? Écrivez-moi ici ou par email.",
       nameLabel: "Nom",
       emailLabel: "Email",
       messageLabel: "Message",
