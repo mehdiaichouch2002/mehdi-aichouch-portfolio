@@ -10,8 +10,9 @@ const mdComponents = {
   p:      ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
   strong: ({ children }) => <strong className="font-semibold text-fg">{children}</strong>,
   em:     ({ children }) => <em className="italic">{children}</em>,
+  // Outside sites open in a new tab; #section and mailto: links stay here
   a:      ({ href, children }) => (
-    <a href={href} target="_blank" rel="noreferrer" className="text-link">
+    <a href={href} {...(/^https?:/.test(href ?? "") && { target: "_blank", rel: "noreferrer" })} className="text-link">
       {children}
     </a>
   ),

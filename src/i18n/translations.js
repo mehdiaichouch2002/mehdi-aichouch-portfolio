@@ -172,11 +172,16 @@ const translations = {
       greeting: "Ask about my experience, projects or skills. The assistant answers from my resume.",
       suggestions: [
         "What did Mehdi build at Morocommerce?",
-        "Which Magento projects has he worked on?",
-        "What's his tech stack?",
+        "What Shopify work has he done?",
+        "Is he available, and for what kind of work?",
       ],
       placeholder: "Ask a question",
       disclaimer: "AI answers can be wrong. Check the resume for details.",
+      errors: {
+        dailyLimit: "The assistant has used up its free answers for today. Email Mehdi at [mehdi2002aichouch@gmail.com](mailto:mehdi2002aichouch@gmail.com) or use the [contact form](#contact): he replies himself.",
+        rateLimit: "The free AI model is busy right now. Try again in a few seconds.",
+        generic: "Something went wrong. Try again, or email Mehdi at [mehdi2002aichouch@gmail.com](mailto:mehdi2002aichouch@gmail.com).",
+      },
     },
     experience: [
       {
@@ -422,11 +427,16 @@ const translations = {
       greeting: "Posez vos questions sur mon expérience, mes projets ou mes compétences. L'assistant répond à partir de mon CV.",
       suggestions: [
         "Qu'a fait Mehdi chez Morocommerce ?",
-        "Sur quels projets Magento a-t-il travaillé ?",
-        "Quelle est sa stack technique ?",
+        "Qu'a-t-il réalisé avec Shopify ?",
+        "Est-il disponible, et pour quel type de mission ?",
       ],
       placeholder: "Posez une question",
       disclaimer: "Les réponses de l'IA peuvent être inexactes. Consultez le CV pour les détails.",
+      errors: {
+        dailyLimit: "L'assistant a épuisé ses réponses gratuites pour aujourd'hui. Écrivez à Mehdi à [mehdi2002aichouch@gmail.com](mailto:mehdi2002aichouch@gmail.com) ou via le [formulaire de contact](#contact) : il répond lui-même.",
+        rateLimit: "Le modèle d'IA gratuit est occupé. Réessayez dans quelques secondes.",
+        generic: "Une erreur s'est produite. Réessayez, ou écrivez à Mehdi à [mehdi2002aichouch@gmail.com](mailto:mehdi2002aichouch@gmail.com).",
+      },
     },
     experience: [
       {

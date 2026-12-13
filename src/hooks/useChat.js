@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { streamChatResponse } from "../services/chatService";
+import { useLanguage } from "../context/LanguageContext";
 
 const useChat = () => {
+  const { t } = useLanguage();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -36,20 +38,12 @@ const useChat = () => {
       if (!accumulated) throw new Error("Empty response from model");
     } catch (err) {
       console.error("[AI chat]", err);
-      const isRateLimit = err.message === "rate_limit";
-      setMessages([
-        ...apiMessages,
-        {
-          role: "assistant",
-          content: isRateLimit
-            ? "The free AI model is rate-limited right now. Wait a few seconds and try again. ⏳"
-            : "Sorry, something went wrong. Please try again. 😕",
-        },
-      ]);
+      const key = { daily_limit: "dailyLimit", rate_limit: "rateLimit" }[err.message] ?? "generic";
+      setMessages([...apiMessages, { role: "assistant", content: t(`chat.errors.${key}`) }]);
     } finally {
       setStreaming(false);
     }
-  }, [input, streaming, messages]);
+  }, [input, streaming, messages, t]);
 
   const handleKeyDown = useCallback(
     (e) => {

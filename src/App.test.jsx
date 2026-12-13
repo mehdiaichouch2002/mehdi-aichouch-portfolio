@@ -220,3 +220,23 @@ describe("Scroll progress line", () => {
     expect(bar.style.transform).toBe("scaleX(0.25)");
   });
 });
+
+describe("Chat reply language", () => {
+  // Small free models drift into French or English on Arabic and Darija, so the
+  // service tells them which language to answer in.
+  const { replyLanguage } = require("./services/chatService");
+
+  test("spots Darija in Latin letters", () => {
+    expect(replyLanguage("chno kaydir mehdi? wach disponible?")).toMatch(/Darija, written in Latin/);
+  });
+
+  test("tells Darija in Arabic script from Modern Standard Arabic", () => {
+    expect(replyLanguage("واش كيعرف Shopify؟")).toMatch(/Darija, written in Arabic/);
+    expect(replyLanguage("ما هي خبرته في Magento؟")).toBe("Arabic");
+  });
+
+  test("leaves English and French to the model", () => {
+    expect(replyLanguage("What Shopify work has he done?")).toMatch(/same language/);
+    expect(replyLanguage("Quelles sont ses compétences backend ?")).toMatch(/same language/);
+  });
+});

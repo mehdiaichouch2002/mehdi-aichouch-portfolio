@@ -3,10 +3,16 @@ import { BsX } from "react-icons/bs";
 import { FiMessageSquare } from "react-icons/fi";
 import { useLanguage } from "../../context/LanguageContext";
 import useChat from "../../hooks/useChat";
+import { warmUpChat } from "../../services/chatService";
 
 // The panel (and the markdown renderer it needs) is a separate chunk,
 // fetched when the visitor first hovers, focuses or opens the launcher.
-const loadPanel = () => import("./ChatPanel");
+// The same gesture opens the connection to the AI API, so the first answer
+// doesn't also pay for the TLS handshake.
+const loadPanel = () => {
+  warmUpChat();
+  return import("./ChatPanel");
+};
 const ChatPanel = lazy(loadPanel);
 
 export default function AIChatAssistant() {
