@@ -147,26 +147,27 @@
     @apply inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 font-mono text-[0.72rem] text-muted;
   }
 
-  /* Bordered panel; .spotlight adds the cursor-following glow (--mx/--my set from JS) */
+  /* Bordered panel; .spotlight adds the cursor-following glow: a .spot-glow child
+     that usePointerCard moves with a transform (compositor only, nothing repaints) */
   .card {
     @apply relative rounded-lg border border-line bg-surface;
   }
-  .spotlight::before {
-    content: "";
+  .spot-glow {
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
+    left: 50%;
+    top: 50%;
+    width: 840px;
+    height: 840px;
+    margin: -420px 0 0 -420px;
+    border-radius: 50%;
     pointer-events: none;
-    background: radial-gradient(
-      420px circle at var(--mx, 50%) var(--my, 50%),
-      rgb(76 201 255 / 0.09),
-      transparent 60%
-    );
+    background: radial-gradient(circle closest-side, rgb(76 201 255 / 0.09), transparent 60%);
     opacity: 0;
-    transition: opacity var(--dur-base) var(--ease-out);
+    will-change: transform, opacity;
+    transition: opacity var(--dur-fast) var(--ease-out);
   }
-  .spotlight:hover::before,
-  .spotlight:focus-within::before {
+  .spotlight:hover > .spot-glow,
+  .spotlight:focus-within > .spot-glow {
     opacity: 1;
   }
 
@@ -243,8 +244,7 @@
    rest, full colour on hover. Touch screens keep the colour and a lighter screen. */
 .halftone {
   position: relative;
-  /* Own compositor layer: the card's cursor spotlight repaints the card on every
-     pointer move, and the filtered image must not be repainted with it */
+  /* Own compositor layer, so nothing around the cover repaints it */
   will-change: transform;
 }
 .halftone::after {
@@ -293,7 +293,7 @@
 /* Delivery receipt on client cards (components/work/Receipt.jsx): thermal paper
    from the tokens, a torn bottom edge (mask), dashed tear lines and the total
    in the accent. Fine pointers: it feeds down out of the cover's top edge on
-   hover or focus, in four steps like a receipt printer (top-right, clear of the
+   hover or focus (top-right, clear of the
    integrations panel drawn into the Carhartt cover). Touch: it sits in the card
    body. One of the two copies is always display:none. */
 .receipt {
@@ -345,7 +345,10 @@
     width: min(21rem, calc(100% - 40px));
     filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
     transform: translateY(calc(-100% - 24px));
-    transition: transform var(--dur-base) steps(4, end);
+    /* One smooth slide on its own layer: the shadow is rasterised once and moved,
+       not redrawn (four printer-like steps read as the card sticking) */
+    will-change: transform;
+    transition: transform var(--dur-base) var(--ease-out);
   }
   .group:hover .receipt-overlay,
   .group:focus-within .receipt-overlay { transform: translateY(0); }

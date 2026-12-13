@@ -80,7 +80,7 @@ const MediaImage = ({ src, srcTall, alt, parallax }) => {
             height="630"
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-base ease-out group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-base ease-out will-change-transform group-hover:scale-[1.03]"
           />
         </picture>
       </m.div>
@@ -101,7 +101,7 @@ const MediaImage = ({ src, srcTall, alt, parallax }) => {
 const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, className = "" }) => {
   const { t, lang } = useLanguage();
   // Spotlight only: a spring tilt trailed the pointer and made big cards feel heavy
-  const { handlers, style } = usePointerCard();
+  const { glow, handlers } = usePointerCard();
   const isClient = project.category === "commercial";
   // Client stores and other hosted projects link to the live site, the rest to GitHub
   const isLive = isClient || project.hosted;
@@ -126,10 +126,10 @@ const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, cl
       {...fadeUp((index % 3) * 0.08)}
       {...handlers}
       {...hover}
-      style={style}
       data-uses={projectUses(project.id)}
-      className={`card spotlight group flex flex-col overflow-hidden transition-colors duration-base ease-out hover:border-line-strong ${className}`}
+      className={`card spotlight group flex flex-col overflow-hidden transition-colors duration-fast ease-out hover:border-line-strong ${className}`}
     >
+      <span ref={glow} className="spot-glow" aria-hidden="true" />
       <m.div
         layoutId={`media-${project.id}`}
         className={`relative overflow-hidden border-b border-line bg-surface-2 ${featured ? "aspect-[1200/630] lg:aspect-auto lg:flex-1" : "aspect-[1200/630]"}`}

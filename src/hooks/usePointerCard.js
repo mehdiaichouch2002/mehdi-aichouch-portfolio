@@ -1,39 +1,33 @@
-import { useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { useRef } from "react";
 import { hasFinePointer } from "../lib/motion";
 
-const SPRING = { stiffness: 180, damping: 20, mass: 0.5 };
+// Cursor spotlight for cards. The glow is its own element (render <span
+// ref={glow} className="spot-glow" />), moved with a transform written straight to
+// its style: compositor only. Writing --mx/--my on the card instead made the
+// browser restyle the card's whole subtree (and re-match the page's :has() rules)
+// on every pointer move, seconds of style work per hover pass.
+// The card's box is measured once on enter, in page coordinates, so a scroll
+// under a still hover doesn't need a new measurement.
+const usePointerCard = () => {
+  const glow = useRef(null);
+  const box = useRef(null);
 
-// Cursor effects for cards:
-// - spotlight: writes --mx/--my on the element (read by .spotlight::before in index.css)
-// - tilt (optional): a few degrees of rotateX/rotateY toward the cursor, as springs
-// Both bypass React state, so moving the mouse never re-renders the card.
-const usePointerCard = ({ tilt = 0 } = {}) => {
-  const reduce = useReducedMotion();
-  const rotateX = useSpring(useMotionValue(0), SPRING);
-  const rotateY = useSpring(useMotionValue(0), SPRING);
-
-  const onPointerMove = (e) => {
+  const onPointerEnter = (e) => {
     if (!hasFinePointer()) return;
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--mx", `${px * 100}%`);
-    el.style.setProperty("--my", `${py * 100}%`);
-    if (tilt && !reduce) {
-      rotateY.set((px - 0.5) * tilt * 2);
-      rotateX.set((0.5 - py) * tilt * 2);
-    }
+    const r = e.currentTarget.getBoundingClientRect();
+    box.current = { cx: r.left + window.scrollX + r.width / 2, cy: r.top + window.scrollY + r.height / 2 };
+  };
+  const onPointerMove = (e) => {
+    if (!box.current) onPointerEnter(e);
+    const b = box.current;
+    if (!b || !glow.current) return;
+    glow.current.style.transform = `translate3d(${e.pageX - b.cx}px, ${e.pageY - b.cy}px, 0)`;
   };
   const onPointerLeave = () => {
-    rotateX.set(0);
-    rotateY.set(0);
+    box.current = null;
   };
 
-  return {
-    handlers: { onPointerMove, onPointerLeave },
-    style: tilt ? { rotateX, rotateY, transformPerspective: 1200 } : undefined,
-  };
+  return { glow, handlers: { onPointerEnter, onPointerMove, onPointerLeave } };
 };
 
 export default usePointerCard;
