@@ -158,8 +158,11 @@ const NavBar = () => {
 
   const closeNav = useCallback(() => setNav(false), []);
 
+  // Lock the page only while active: toggling it off when inactive would undo a
+  // lock someone else holds (a case study opened straight from its URL)
   useEffect(() => {
-    document.body.classList.toggle("overflow-hidden", nav);
+    if (!nav) return;
+    document.body.classList.add("overflow-hidden");
     return () => document.body.classList.remove("overflow-hidden");
   }, [nav]);
 

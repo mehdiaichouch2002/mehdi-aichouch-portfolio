@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import projects from "../data/projects";
-import { useLanguage } from "../context/LanguageContext";
+import { pageTitle, useLanguage } from "../context/LanguageContext";
+import { caseStudyPath, langFromPath, langPath, slugFromPath } from "../data/site";
 import SectionHeader from "./common/SectionHeader";
 import ProjectCard from "./work/ProjectCard";
 import ProjectRow from "./work/ProjectRow";
@@ -16,25 +17,62 @@ const otherWork = projects
   .filter((p) => p.category !== "commercial")
   .sort((a, b) => b.hosted - a.hosted || isMagento(b) - isMagento(a));
 const INITIAL_VISIBLE = 6;
+const bySlug = (slug) => (slug && projects.find((p) => p.slug === slug)) || null;
 
 const Portfolio = () => {
   const [expanded, setExpanded] = useState(false);
-  const [selected, setSelected] = useState(null);
+  const { t, lang, initialPath } = useLanguage();
+  // A case-study URL (/work/<slug>) opens with its case study over the page, in the
+  // prerendered HTML too
+  const [selected, setSelected] = useState(() => bySlug(slugFromPath(initialPath)));
   const triggerRef = useRef(null);
-  const { t } = useLanguage();
+  // Whether the open case study pushed its own history entry (closing then goes Back)
+  const pushedRef = useRef(false);
   const visible = expanded ? otherWork : otherWork.slice(0, INITIAL_VISIBLE);
 
-  const open = useCallback((project, trigger) => {
-    pill.current?.show(null);
-    triggerRef.current = trigger;
-    setSelected(project);
-  }, []);
+  const open = useCallback(
+    (project, trigger) => {
+      pill.current?.show(null);
+      triggerRef.current = trigger;
+      setSelected(project);
+      if (project.slug && slugFromPath(window.location.pathname) !== project.slug) {
+        window.history.pushState(null, "", caseStudyPath(lang, project.slug));
+        pushedRef.current = true;
+        document.title = pageTitle(lang, window.location.pathname);
+      }
+    },
+    [lang]
+  );
   const pill = useRef(null);
   const onHover = useCallback((label, e) => pill.current?.show(label, e), []);
   const close = useCallback(() => {
+    const slug = slugFromPath(window.location.pathname);
     setSelected(null);
-    // Return focus to the card that opened the dialog
-    triggerRef.current?.focus({ preventScroll: true });
+    if (slug && pushedRef.current) {
+      // Opened from the page: closing is the same as Back
+      pushedRef.current = false;
+      window.history.back();
+    } else if (slug) {
+      // Landed on the case study's URL: the page behind it becomes the URL
+      window.history.replaceState(null, "", langPath(lang));
+      document.title = pageTitle(lang, window.location.pathname);
+    }
+    // Return focus to the card that opened the dialog, or to this project's card
+    // when the visit started on the case study
+    const trigger = triggerRef.current ?? (slug && document.querySelector(`[data-case="${slug}"]`));
+    trigger?.focus({ preventScroll: !!triggerRef.current });
+    triggerRef.current = null;
+  }, [lang]);
+
+  // Back and Forward open and close case studies
+  useEffect(() => {
+    const onPop = () => {
+      pushedRef.current = false;
+      setSelected(bySlug(slugFromPath(window.location.pathname)));
+      document.title = pageTitle(langFromPath(window.location.pathname), window.location.pathname);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   return (
@@ -76,7 +114,12 @@ const Portfolio = () => {
       </div>
 
       <CursorPill ref={pill} />
-      <AnimatePresence>{selected && <ProjectDetail key={selected.id} project={selected} onClose={close} />}</AnimatePresence>
+      {/* initial={false}: a case study opened by its URL is in the HTML already and
+          shows at once (its cover is the page's LCP), instead of fading in after
+          hydration. Opening one from the page still animates. */}
+      <AnimatePresence initial={false}>
+        {selected && <ProjectDetail key={selected.id} project={selected} onClose={close} />}
+      </AnimatePresence>
     </section>
   );
 };

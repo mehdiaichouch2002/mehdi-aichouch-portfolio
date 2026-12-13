@@ -15,3 +15,16 @@ export const langFromPath = (pathname = "/") => {
   const first = pathname.split("/")[1];
   return LANGS.includes(first) ? first : DEFAULT_LANG;
 };
+
+// Case studies have their own URL in each language: /work/<slug>, /fr/work/<slug>.
+// The page behind them is the home page, with the case study open over it.
+export const caseStudyPath = (lang, slug) => `${lang === DEFAULT_LANG ? "" : `/${lang}`}/work/${slug}`;
+export const slugFromPath = (pathname = "/") => {
+  const match = pathname.match(/^(?:\/[a-z]{2})?\/work\/([a-z0-9-]+)\/?$/);
+  return match ? match[1] : null;
+};
+// The same page in another language: a case study stays a case study
+export const pathInLang = (pathname, lang) => {
+  const slug = slugFromPath(pathname);
+  return slug ? caseStudyPath(lang, slug) : langPath(lang);
+};

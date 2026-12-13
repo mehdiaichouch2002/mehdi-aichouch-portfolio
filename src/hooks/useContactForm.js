@@ -17,8 +17,11 @@ const useContactForm = () => {
     return () => clearTimeout(timer);
   }, [notification]);
 
+  // Lock the page only while active: toggling it off when inactive would undo a
+  // lock someone else holds (a case study opened straight from its URL)
   useEffect(() => {
-    document.body.classList.toggle("overflow-hidden", isLoading);
+    if (!isLoading) return;
+    document.body.classList.add("overflow-hidden");
     return () => document.body.classList.remove("overflow-hidden");
   }, [isLoading]);
 

@@ -41,8 +41,8 @@ const useBelowFold = (prerendered) => {
 const Section = ({ children }) => <Suspense fallback={null}>{children}</Suspense>;
 
 // prerendered: the page's HTML already exists (build-time prerender, then hydration)
-// initialLang: only set by the prerender, which has no URL to read the language from
-function App({ prerendered = false, initialLang }) {
+// initialLang, initialPath: only set by the prerender, which has no URL to read them from
+function App({ prerendered = false, initialLang, initialPath }) {
   const belowFold = useBelowFold(prerendered);
   // Desktop inertial scrolling, loaded when the page is idle (see lib/smoothScroll.js)
   useEffect(() => startSmoothScroll(), []);
@@ -55,7 +55,7 @@ function App({ prerendered = false, initialLang }) {
     <LazyMotion features={domMax} strict>
       {/* With prefers-reduced-motion, motion drops transforms and keeps opacity fades */}
       <MotionConfig reducedMotion="user">
-        <LanguageProvider initialLang={initialLang}>
+        <LanguageProvider initialLang={initialLang} initialPath={initialPath}>
           <ResumeModalProvider>
             {/* isolate: own stacking context for the footer curtain (index.css) */}
             <div className="isolate">

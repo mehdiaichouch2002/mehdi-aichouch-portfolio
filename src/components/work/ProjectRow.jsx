@@ -1,14 +1,14 @@
 import { m } from "motion/react";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { useLanguage } from "../../context/LanguageContext";
-import { coverAlt, hostname } from "./ProjectCard";
+import { coverAlt, hostname, OpenControl } from "./ProjectCard";
 
 // One row of the project index (everything that isn't a client store): a small
 // cover, the title and a line of description, the stack as plain text, and the
 // outside link. Like the cards, a stretched button opens the case study, and the
 // thumbnail and title share a layoutId with the dialog.
 const ProjectRow = ({ project, onOpen, onHover }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const cta = t("portfolio.details");
   const kind = t(`portfolio.kind.${project.category}`);
 
@@ -76,13 +76,15 @@ const ProjectRow = ({ project, onOpen, onHover }) => {
             : {project.title} ({t("portfolio.opensNewTab")})
           </span>
         </a>
-        <button
-          onClick={(e) => onOpen(project, e.currentTarget)}
+        <OpenControl
+          project={project}
+          lang={lang}
+          onOpen={onOpen}
           className="text-[0.95rem] font-semibold text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-fast group-hover:decoration-accent after:absolute after:inset-0 after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:after:cursor-none"
         >
           {cta}
           <span className="sr-only">: {project.title}</span>
-        </button>
+        </OpenControl>
       </div>
     </li>
   );

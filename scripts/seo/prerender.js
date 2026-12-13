@@ -8,6 +8,9 @@
 //
 //   build/index.html      English, https://<site>/
 //   build/fr/index.html   French,  https://<site>/fr
+//   build/work/<slug>/index.html, build/fr/work/<slug>/index.html
+//                         one page per case study (projects with a slug): the home
+//                         page with that case study open over it, and its own head
 //   build/sitemap.xml, build/robots.txt
 //
 // with a language-specific <head> (title, description, canonical, hreflang,
@@ -74,11 +77,21 @@ const App = require(path.join(SRC, "App.jsx")).default;
 const translations = require(path.join(SRC, "i18n/translations.js")).default;
 const projects = require(path.join(SRC, "data/projects.js")).default;
 const { contactLinks, identityLinks, EMAIL } = require(path.join(SRC, "data/contactLinks.js"));
-const { SITE_URL, PERSON_NAME, LANGS, DEFAULT_LANG, langPath } = require(path.join(SRC, "data/site.js"));
+const { SITE_URL, PERSON_NAME, LANGS, DEFAULT_LANG, langPath, caseStudyPath } = require(path.join(SRC, "data/site.js"));
+// Projects with a case study, each prerendered at its own URL in every language
+const CASES = projects.filter((p) => p.slug);
 
 // ── Head ───────────────────────────────────────────────────────────────────────
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const pageUrl = (lang) => SITE_URL + langPath(lang);
+const pagePath = (lang, slug) => (slug ? caseStudyPath(lang, slug) : langPath(lang));
+const pageUrl = (lang, slug) => SITE_URL + pagePath(lang, slug);
+// Title and description of a page: the site's, or the case study's own
+const pageMeta = (lang, slug) => {
+  const t = translations[lang];
+  return slug
+    ? { title: t.caseStudies[slug].seoTitle, description: t.caseStudies[slug].seoDescription }
+    : { title: t.seo.title, description: t.seo.description };
+};
 const OG_LOCALE = { en: "en_US", fr: "fr_FR" };
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
 // A stable, unhashed URL for the portrait (public/), referenced by the Person schema
@@ -101,11 +114,13 @@ const KNOWS_ABOUT = [
 // Same order as translations.<lang>.education
 const SCHOOL_TYPES = ["CollegeOrUniversity", "EducationalOrganization"];
 
-const jsonLd = (lang) => {
+const jsonLd = (lang, slug) => {
   const t = translations[lang];
   const personId = `${SITE_URL}/#person`;
   const websiteId = `${SITE_URL}/#website`;
-  const url = pageUrl(lang);
+  const url = pageUrl(lang, slug);
+  const project = slug && CASES.find((p) => p.slug === slug);
+  const isClientWork = project && (project.category === "commercial" || project.category === "freelance");
 
   // Only work Mehdi authored. Client stores belong to their brands and stay out of the schema.
   const ownWork = projects
@@ -136,19 +151,36 @@ const jsonLd = (lang) => {
         inLanguage: LANGS,
         publisher: { "@id": personId },
       },
-      {
-        "@type": "ProfilePage",
-        "@id": `${url}#profilepage`,
-        url,
-        name: t.seo.title,
-        description: t.seo.description,
-        inLanguage: lang,
-        isPartOf: { "@id": websiteId },
-        about: { "@id": personId },
-        mainEntity: { "@id": personId },
-        primaryImageOfPage: { "@id": `${SITE_URL}/#portrait` },
-        ...(lastModified && { dateModified: lastModified }),
-      },
+      project
+        ? {
+            // A case study page. Client stores belong to their brands: named, not
+            // claimed as his work (no CreativeWork with him as author)
+            "@type": "WebPage",
+            "@id": `${url}#webpage`,
+            url,
+            name: t.caseStudies[slug].seoTitle,
+            description: t.caseStudies[slug].seoDescription,
+            inLanguage: lang,
+            isPartOf: { "@id": websiteId },
+            author: { "@id": personId },
+            about: isClientWork
+              ? { "@type": "Thing", name: project.title, url: project.href }
+              : { "@type": "CreativeWork", name: project.title, url: project.href, author: { "@id": personId }, keywords: project.tech.join(", ") },
+            ...(lastModified && { dateModified: lastModified }),
+          }
+        : {
+            "@type": "ProfilePage",
+            "@id": `${url}#profilepage`,
+            url,
+            name: t.seo.title,
+            description: t.seo.description,
+            inLanguage: lang,
+            isPartOf: { "@id": websiteId },
+            about: { "@id": personId },
+            mainEntity: { "@id": personId },
+            primaryImageOfPage: { "@id": `${SITE_URL}/#portrait` },
+            ...(lastModified && { dateModified: lastModified }),
+          },
       {
         "@type": "Person",
         "@id": personId,
@@ -156,7 +188,7 @@ const jsonLd = (lang) => {
         givenName,
         familyName,
         url: `${SITE_URL}/`,
-        mainEntityOfPage: { "@id": `${url}#profilepage` },
+        mainEntityOfPage: { "@id": `${pageUrl(lang)}#profilepage` },
         image: {
           "@type": "ImageObject",
           "@id": `${SITE_URL}/#portrait`,
@@ -190,9 +222,9 @@ const jsonLd = (lang) => {
   };
 };
 
-const head = (lang) => {
-  const t = translations[lang].seo;
-  const url = pageUrl(lang);
+const head = (lang, slug) => {
+  const t = pageMeta(lang, slug);
+  const url = pageUrl(lang, slug);
   const verification = [
     ["google-site-verification", process.env.REACT_APP_GOOGLE_SITE_VERIFICATION],
     ["msvalidate.01", process.env.REACT_APP_BING_SITE_VERIFICATION],
@@ -204,10 +236,10 @@ const head = (lang) => {
     `<meta name="author" content="${esc(PERSON_NAME)}"/>`,
     `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1"/>`,
     `<link rel="canonical" href="${url}"/>`,
-    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l)}"/>`),
-    `<link rel="alternate" hreflang="x-default" href="${pageUrl(DEFAULT_LANG)}"/>`,
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l, slug)}"/>`),
+    `<link rel="alternate" hreflang="x-default" href="${pageUrl(DEFAULT_LANG, slug)}"/>`,
     ...contactLinks.map((link) => `<link rel="me" href="${esc(link.href)}"/>`),
-    `<meta property="og:type" content="profile"/>`,
+    `<meta property="og:type" content="${slug ? "article" : "profile"}"/>`,
     `<meta property="og:site_name" content="${esc(PERSON_NAME)}"/>`,
     `<meta property="og:url" content="${url}"/>`,
     `<meta property="og:title" content="${esc(t.title)}"/>`,
@@ -219,8 +251,9 @@ const head = (lang) => {
     `<meta property="og:image:alt" content="${esc(t.title)}"/>`,
     `<meta property="og:locale" content="${OG_LOCALE[lang]}"/>`,
     ...LANGS.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}"/>`),
-    `<meta property="profile:first_name" content="${esc(givenName)}"/>`,
-    `<meta property="profile:last_name" content="${esc(familyName)}"/>`,
+    ...(slug
+      ? [`<meta property="article:author" content="${SITE_URL}/"/>`]
+      : [`<meta property="profile:first_name" content="${esc(givenName)}"/>`, `<meta property="profile:last_name" content="${esc(familyName)}"/>`]),
     `<meta name="twitter:card" content="summary_large_image"/>`,
     `<meta name="twitter:title" content="${esc(t.title)}"/>`,
     `<meta name="twitter:description" content="${esc(t.description)}"/>`,
@@ -238,30 +271,35 @@ if (!template.includes('<div id="root"></div>')) {
   throw new Error("prerender: build/index.html has no empty #root (already prerendered? run the full build)");
 }
 
-const render = (lang) => {
+const render = (lang, slug) => {
   const app = renderToString(
-    React.createElement(React.StrictMode, null, React.createElement(App, { prerendered: true, initialLang: lang }))
+    React.createElement(
+      React.StrictMode,
+      null,
+      React.createElement(App, { prerendered: true, initialLang: lang, initialPath: pagePath(lang, slug) })
+    )
   );
   return template
     .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
     .replace(/<meta name="description"[^>]*>/, "")
-    .replace(/<title>[^<]*<\/title>/, () => head(lang))
+    .replace(/<title>[^<]*<\/title>/, () => head(lang, slug))
     .replace(/<noscript>[^<]*<\/noscript>/, "")
     .replace('<div id="root"></div>', () => `<div id="root">${app}</div>`)
     // At the end of the body: 7 kB of JSON-LD in the head would sit in front of the content
-    .replace("</body>", () => `<script type="application/ld+json">${JSON.stringify(jsonLd(lang)).replace(/</g, "\\u003c")}</script></body>`);
+    .replace("</body>", () => `<script type="application/ld+json">${JSON.stringify(jsonLd(lang, slug)).replace(/</g, "\\u003c")}</script></body>`);
 };
 
-const pages = {};
-for (const lang of LANGS) pages[lang] = render(lang);
+// One page per language and URL: the home page and every case study
+const PAGES = LANGS.flatMap((lang) => [null, ...CASES.map((p) => p.slug)].map((slug) => ({ lang, slug })));
+const pages = new Map(PAGES.map(({ lang, slug }) => [pagePath(lang, slug), render(lang, slug)]));
 
 // ── sitemap.xml and robots.txt ─────────────────────────────────────────────────
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${LANGS.map(
-  (lang) => `  <url>
-    <loc>${pageUrl(lang)}</loc>${lastModified ? `\n    <lastmod>${lastModified.slice(0, 10)}</lastmod>` : ""}
-${[...LANGS.map((l) => [l, pageUrl(l)]), ["x-default", pageUrl(DEFAULT_LANG)]]
+${PAGES.map(
+  ({ lang, slug }) => `  <url>
+    <loc>${pageUrl(lang, slug)}</loc>${lastModified ? `\n    <lastmod>${lastModified.slice(0, 10)}</lastmod>` : ""}
+${[...LANGS.map((l) => [l, pageUrl(l, slug)]), ["x-default", pageUrl(DEFAULT_LANG, slug)]]
   .map(([code, href]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${href}"/>`)
   .join("\n")}
   </url>`
@@ -275,38 +313,44 @@ const problems = [];
 const check = (ok, message) => ok || problems.push(message);
 const seen = { title: new Set(), description: new Set() };
 
-for (const lang of LANGS) {
-  const html = pages[lang];
+for (const { lang, slug } of PAGES) {
+  const html = pages.get(pagePath(lang, slug));
   const t = translations[lang];
+  const meta = pageMeta(lang, slug);
   const tag = (re) => (html.match(re) || [])[1];
+  const where = `${pagePath(lang, slug)}`;
 
-  check(html.includes(`<html lang="${lang}">`), `${lang}: wrong <html lang>`);
-  check((html.match(/<title>/g) || []).length === 1, `${lang}: expected exactly one <title>`);
-  check((html.match(/<h1[\s>]/g) || []).length === 1, `${lang}: expected exactly one <h1>`);
-  check(/<h1[^>]*>.*?Mehdi Aichouch.*?<\/h1>/s.test(html), `${lang}: the <h1> doesn't contain the name`);
-  check(tag(/<link rel="canonical" href="([^"]*)"/) === pageUrl(lang), `${lang}: wrong canonical`);
-  check((html.match(/hreflang=/g) || []).length === LANGS.length + 1, `${lang}: wrong number of hreflang links`);
-  check(!/noindex/i.test(html), `${lang}: page contains a noindex`);
-  check(!html.includes("Aichouche"), `${lang}: misspelt name "Aichouche"`);
-  check(!html.includes("mehdi-aichouch.vercel.app"), `${lang}: still references the vercel.app domain`);
-  check(t.seo.title.length <= 60, `${lang}: title is ${t.seo.title.length} characters (max 60)`);
-  check(t.seo.description.length <= 160, `${lang}: description is ${t.seo.description.length} characters (max 160)`);
+  check(html.includes(`<html lang="${lang}">`), `${where}: wrong <html lang>`);
+  check((html.match(/<title>/g) || []).length === 1, `${where}: expected exactly one <title>`);
+  check((html.match(/<h1[\s>]/g) || []).length === 1, `${where}: expected exactly one <h1>`);
+  check(/<h1[^>]*>.*?Mehdi Aichouch.*?<\/h1>/s.test(html), `${where}: the <h1> doesn't contain the name`);
+  check(tag(/<link rel="canonical" href="([^"]*)"/) === pageUrl(lang, slug), `${where}: wrong canonical`);
+  check((html.match(/hreflang=/g) || []).length === LANGS.length + 1, `${where}: wrong number of hreflang links`);
+  check(!/noindex/i.test(html), `${where}: page contains a noindex`);
+  check(!html.includes("Aichouche"), `${where}: misspelt name "Aichouche"`);
+  check(!html.includes("mehdi-aichouch.vercel.app"), `${where}: still references the vercel.app domain`);
+  check(meta.title.length <= 60, `${where}: title is ${meta.title.length} characters (max 60)`);
+  check(meta.description.length <= 160, `${where}: description is ${meta.description.length} characters (max 160)`);
   // Every section made it into the HTML
   for (const id of ["home", "about", "portfolio", "skills", "experience", "contact"]) {
-    check(html.includes(`<section id="${id}"`), `${lang}: section #${id} is missing from the HTML`);
+    check(html.includes(`<section id="${id}"`), `${where}: section #${id} is missing from the HTML`);
   }
-  check(html.replace(/&#x27;/g, "'").includes(esc(t.experience[0].points[0]).slice(0, 40)), `${lang}: experience text is missing from the HTML`);
-  check(!/<img(?![^>]*\salt="[^"]+")[^>]*>/.test(html), `${lang}: an <img> has no alt text`);
-  check(seen.title.size === seen.title.add(t.seo.title).size - 1, `${lang}: duplicate title`);
-  check(seen.description.size === seen.description.add(t.seo.description).size - 1, `${lang}: duplicate description`);
+  check(html.replace(/&#x27;/g, "'").includes(esc(t.experience[0].points[0]).slice(0, 40)), `${where}: experience text is missing from the HTML`);
+  check(!/<img(?![^>]*\salt="[^"]+")[^>]*>/.test(html), `${where}: an <img> has no alt text`);
+  check(seen.title.size === seen.title.add(meta.title).size - 1, `${where}: duplicate title`);
+  check(seen.description.size === seen.description.add(meta.description).size - 1, `${where}: duplicate description`);
+  check(html.includes(`<title>${esc(meta.title)}</title>`), `${where}: wrong <title>`);
+  // A case study page carries its case study, open, in the HTML
+  if (slug) check(html.includes('role="dialog"') && html.replace(/&#x27;/g, "'").includes(esc(t.caseStudies[slug].summary).slice(0, 40)), `${where}: the case study is missing from the HTML`);
 
   try {
     const graph = JSON.parse(tag(/<script type="application\/ld\+json">(.*?)<\/script>/s))["@graph"];
     const person = graph.find((node) => node["@type"] === "Person");
-    check(person?.name === PERSON_NAME && person.sameAs.length >= 2 && person.disambiguatingDescription, `${lang}: Person schema is incomplete`);
-    check(graph.some((node) => node["@type"] === "ProfilePage" && node.mainEntity["@id"] === person["@id"]), `${lang}: ProfilePage doesn't point at the Person`);
+    check(person?.name === PERSON_NAME && person.sameAs.length >= 2 && person.disambiguatingDescription, `${where}: Person schema is incomplete`);
+    if (slug) check(graph.some((node) => node["@type"] === "WebPage" && node.url === pageUrl(lang, slug)), `${where}: no WebPage for the case study`);
+    else check(graph.some((node) => node["@type"] === "ProfilePage" && node.mainEntity["@id"] === person["@id"]), `${where}: ProfilePage doesn't point at the Person`);
   } catch (e) {
-    problems.push(`${lang}: JSON-LD doesn't parse (${e.message})`);
+    problems.push(`${where}: JSON-LD doesn't parse (${e.message})`);
   }
 }
 for (const file of ["mehdi-aichouch.jpg", "og-image.png", "404.html"]) {
@@ -319,14 +363,14 @@ if (problems.length) {
 }
 
 // Nothing is written unless every check passed
-for (const lang of LANGS) {
-  const file = path.join(BUILD, langPath(lang), "index.html");
+for (const [urlPath, html] of pages) {
+  const file = path.join(BUILD, urlPath, "index.html");
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, pages[lang]);
+  fs.writeFileSync(file, html);
 }
 fs.writeFileSync(path.join(BUILD, "sitemap.xml"), sitemap);
 fs.writeFileSync(path.join(BUILD, "robots.txt"), robots);
 
 console.log(
-  `prerender: wrote ${LANGS.map((l) => `${langPath(l)} (${(pages[l].length / 1024).toFixed(0)} kB)`).join(", ")}, sitemap.xml, robots.txt for ${SITE_URL}`
+  `prerender: wrote ${LANGS.map((l) => `${langPath(l)} (${(pages.get(langPath(l)).length / 1024).toFixed(0)} kB)`).join(", ")}, ${CASES.length * LANGS.length} case study pages, sitemap.xml, robots.txt for ${SITE_URL}`
 );

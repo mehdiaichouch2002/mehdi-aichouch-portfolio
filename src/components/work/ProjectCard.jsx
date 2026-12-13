@@ -4,6 +4,7 @@ import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { useLanguage } from "../../context/LanguageContext";
 import usePointerCard from "../../hooks/usePointerCard";
 import Receipt from "./Receipt";
+import { caseStudyPath } from "../../data/site";
 import { DUR, EASE, fadeUp } from "../../lib/motion";
 
 export const hostname = (url) => new URL(url).hostname.replace(/^www\./, "");
@@ -21,6 +22,29 @@ export const TechList = ({ tech, className = "" }) => (
     ))}
   </ul>
 );
+
+// What opens a project's dialog. A project with a case study opens from a real link
+// to its URL (/work/<slug>), so crawlers find the page and a middle click opens it
+// in a new tab; a plain click stays on the page and opens the dialog.
+export const OpenControl = ({ project, lang, onOpen, className, children }) =>
+  project.slug ? (
+    <a
+      href={caseStudyPath(lang, project.slug)}
+      data-case={project.slug}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        onOpen(project, e.currentTarget);
+      }}
+      className={className}
+    >
+      {children}
+    </a>
+  ) : (
+    <button onClick={(e) => onOpen(project, e.currentTarget)} className={className}>
+      {children}
+    </button>
+  );
 
 const inView = { once: true, margin: "0px 0px -12% 0px" };
 
@@ -74,7 +98,7 @@ const MediaImage = ({ src, srcTall, alt, parallax }) => {
 // The whole card opens the case study (a stretched button covers it);
 // the external link sits above that layer so it stays independently clickable.
 const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, className = "" }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { handlers, style } = usePointerCard({ tilt: featured ? 2 : 4 });
   const isClient = project.category === "commercial";
   // Client stores and other hosted projects link to the live site, the rest to GitHub
@@ -145,13 +169,15 @@ const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, cl
         {project.receiptKey && <Receipt receiptKey={project.receiptKey} variant="inline" />}
         <TechList tech={project.tech} className="mt-5" />
 
-        <button
-          onClick={(e) => onOpen(project, e.currentTarget)}
+        <OpenControl
+          project={project}
+          lang={lang}
+          onOpen={onOpen}
           className="mt-5 self-start text-[0.95rem] font-semibold text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-fast group-hover:decoration-accent after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:after:cursor-none"
         >
           {cta}
           <span className="sr-only">: {project.title}</span>
-        </button>
+        </OpenControl>
       </div>
     </m.article>
   );

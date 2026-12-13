@@ -141,13 +141,28 @@ describe("Project case study", () => {
   test("opens a dialog with the project details and closes on Escape", async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: /case study.*anita/i }));
+    const open = screen.getByRole("link", { name: /case study.*anita/i });
+    expect(open).toHaveAttribute("href", "/work/anita");
+    fireEvent.click(open);
 
     const dialog = screen.getByRole("dialog", { name: /anita/i });
+    expect(window.location.pathname).toBe("/work/anita");
+    expect(document.title).toMatch(/^Anita online store: case study/);
+    expect(within(dialog).getByRole("heading", { name: /decisions/i })).toBeInTheDocument();
     expect(within(dialog).getByRole("link", { name: /visit the store/i })).toHaveAttribute("href", "https://www.anita.com");
 
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: /anita/i })).not.toBeInTheDocument());
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+  });
+
+  test("opens straight away on its own URL, in its language", () => {
+    window.history.replaceState(null, "", "/fr/work/edwin-europe");
+    render(<App />);
+
+    const dialog = screen.getByRole("dialog", { name: /edwin/i });
+    expect(within(dialog).getByRole("heading", { name: /décisions/i })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe("fr");
   });
 });
 

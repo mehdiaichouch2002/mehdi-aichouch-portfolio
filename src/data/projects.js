@@ -49,6 +49,7 @@ const projects = [
     hosted: true,
     category: "personal",
     descriptionKey: "cafea",
+    slug: "cafea-espresso", // case study at /work/cafea-espresso (caseStudies.cafea-espresso in translations)
     tech: ["Next.js 16", "Three.js", "GLSL", "GSAP", "Tailwind"],
   },
   {
@@ -130,6 +131,7 @@ const projects = [
     hosted: true,
     category: "commercial",
     descriptionKey: "carhartt",
+    slug: "carhartt-wip-b2b", // case study at /work/carhartt-wip-b2b (caseStudies.carhartt-wip-b2b in translations)
     receiptKey: "carhartt",
     tech: ["Magento 2.4", "PHP 8", "REST API", "Entra ID SSO", "Amplience"],
   },
@@ -141,6 +143,7 @@ const projects = [
     hosted: true,
     category: "commercial",
     descriptionKey: "anita",
+    slug: "anita", // case study at /work/anita (caseStudies.anita in translations)
     receiptKey: "anita",
     tech: ["Magento 2.4", "PHP 8"],
   },
@@ -152,6 +155,7 @@ const projects = [
     hosted: true,
     category: "commercial",
     descriptionKey: "edwin",
+    slug: "edwin-europe", // case study at /work/edwin-europe (caseStudies.edwin-europe in translations)
     receiptKey: "edwin",
     tech: ["Magento 2.4", "PHP 8", "Adyen"],
   },
