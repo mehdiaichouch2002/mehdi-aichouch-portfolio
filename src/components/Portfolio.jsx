@@ -64,6 +64,16 @@ const Portfolio = () => {
     triggerRef.current = null;
   }, [lang]);
 
+  // The command palette opens projects by id
+  useEffect(() => {
+    const onOpen = (e) => {
+      const project = projects.find((p) => p.id === e.detail);
+      if (project) open(project, null);
+    };
+    window.addEventListener("project:open", onOpen);
+    return () => window.removeEventListener("project:open", onOpen);
+  }, [open]);
+
   // Back and Forward open and close case studies
   useEffect(() => {
     const onPop = () => {

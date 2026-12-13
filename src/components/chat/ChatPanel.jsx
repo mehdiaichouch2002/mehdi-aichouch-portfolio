@@ -56,7 +56,7 @@ const TypingDots = () => (
   </span>
 );
 
-const UserBubble = ({ text }) => (
+export const UserBubble = ({ text }) => (
   <div className="flex justify-end">
     <div className="max-w-[80%] rounded-[14px] rounded-br-[4px] px-3.5 py-2.5 text-[0.93rem] leading-relaxed bg-accent text-canvas">
       {text}
@@ -64,7 +64,7 @@ const UserBubble = ({ text }) => (
   </div>
 );
 
-const AssistantBubble = ({ text, streaming }) => (
+export const AssistantBubble = ({ text, streaming }) => (
   <div className="flex justify-start">
     <div className="max-w-[88%] rounded-[14px] rounded-bl-[4px] px-3.5 py-2.5 text-[0.93rem] bg-canvas text-fg/90 border border-line">
       {streaming && !text ? (

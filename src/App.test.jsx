@@ -326,3 +326,50 @@ describe("Experience changelog", () => {
     expect(within(section).getByText(/show all changes \(8\)/i)).toBeInTheDocument();
   });
 });
+
+describe("Command palette", () => {
+  const press = (key, init = {}) => fireEvent.keyDown(document.activeElement, { key, ...init });
+
+  test("opens with Ctrl+K, searches locally and moves with the arrow keys", async () => {
+    const fetchSpy = jest.spyOn(window, "fetch").mockImplementation(() => Promise.reject(new Error("no network")));
+    render(<App />);
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    // The palette is a lazy chunk: the first import is slow under Jest
+    const dialog = await screen.findByRole("dialog", { name: /search the site or ask the ai/i }, { timeout: 8000 });
+    const input = within(dialog).getByRole("combobox");
+    await waitFor(() => expect(input).toHaveFocus());
+
+    fireEvent.change(input, { target: { value: "carhartt" } });
+    const first = within(dialog).getAllByRole("option")[0];
+    expect(first).toHaveTextContent("B2B Carhartt WIP");
+    expect(first).toHaveAttribute("aria-selected", "true");
+    expect(input).toHaveAttribute("aria-activedescendant", first.id);
+
+    press("ArrowDown");
+    const second = within(dialog).getAllByRole("option")[1];
+    expect(second).toHaveAttribute("aria-selected", "true");
+    expect(input).toHaveAttribute("aria-activedescendant", second.id);
+    // The last row always offers to ask the AI, but searching never calls it
+    expect(within(dialog).getAllByRole("option").at(-1)).toHaveTextContent(/ask the ai: “carhartt”/i);
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    press("ArrowUp");
+    press("Enter");
+    await waitFor(() => expect(window.location.pathname).toBe("/work/carhartt-wip-b2b"));
+    expect(await screen.findByRole("dialog", { name: /carhartt/i })).toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  test("finds a project from a typo and closes on Escape", async () => {
+    render(<App />);
+    fireEvent.keyDown(window, { key: "k", metaKey: true });
+    const dialog = await screen.findByRole("dialog", { name: /search the site/i }, { timeout: 8000 });
+    fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "crhrt" } });
+    expect(within(dialog).getAllByRole("option")[0]).toHaveTextContent("B2B Carhartt WIP");
+
+    press("Escape");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: /search the site/i })).not.toBeInTheDocument());
+  });
+});
