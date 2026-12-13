@@ -40,6 +40,15 @@ const translations = {
       liveStores: "Live stores I've worked on",
       visualAlt: "The layers of a web app: interface, commerce, API and data",
       stack: { interface: "interface", commerce: "commerce", api: "api", data: "data" },
+      // "Trace a request" under the stack (HeroVisual.jsx): what each layer does
+      trace: {
+        button: "Trace a request",
+        done: "Request traced:",
+        interface: "Varnish cache miss",
+        commerce: "Cart and tiered prices",
+        api: "REST GET /V1/products",
+        data: "Elasticsearch, then MySQL",
+      },
     },
     about: {
       title: "About",
@@ -313,6 +322,9 @@ const translations = {
       backToTop: "Back to top",
       // {time} is replaced with the current time in Fès (Footer.jsx)
       localTime: "It's {time} in Fès.",
+      // The name above takes the colour of the sky in Fès (Footer.jsx, data-sky)
+      skyNote: "The name above takes the colours of {phase}.",
+      sky: { dawn: "its dawn", day: "its daylight", dusk: "its dusk", night: "its night sky" },
       builtWith: "Set in Geist. Built with React, Tailwind CSS and Motion.",
     },
     // Command palette (components/chat/CommandPalette.jsx), ⌘K / Ctrl+K
@@ -492,6 +504,14 @@ const translations = {
       liveStores: "Boutiques en ligne sur lesquelles j'ai travaillé",
       visualAlt: "Les couches d'une application web : interface, e-commerce, API et données",
       stack: { interface: "interface", commerce: "e-commerce", api: "api", data: "données" },
+      trace: {
+        button: "Suivre une requête",
+        done: "Requête suivie :",
+        interface: "Absente du cache Varnish",
+        commerce: "Panier et prix par palier",
+        api: "REST GET /V1/products",
+        data: "Elasticsearch, puis MySQL",
+      },
     },
     about: {
       title: "À propos",
@@ -770,6 +790,8 @@ const translations = {
       location: "Fès, Maroc.",
       backToTop: "Haut de page",
       localTime: "Il est {time} à Fès.",
+      skyNote: "Le nom ci-dessus prend les couleurs {phase}.",
+      sky: { dawn: "de son aube", day: "de son plein jour", dusk: "de son crépuscule", night: "de sa nuit" },
       builtWith: "Composé en Geist. Réalisé avec React, Tailwind CSS et Motion.",
     },
     palette: {

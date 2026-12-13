@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 
 // "The stack": the layers of what I build, from the interface down to the data,
@@ -83,10 +83,23 @@ const LAYERS = [
   { key: "interface", Art: InterfaceArt },
 ];
 
+// How long one traced request takes to reach the data layer, and how long its
+// notes stay up (the CSS timings in .hs-root[data-trace] match)
+const TRACE_MS = 6500;
+
 // Fixed-ratio box, so nothing shifts around it
 const HeroVisual = ({ className = "" }) => {
   const { t } = useLanguage();
   const root = useRef(null);
+  // "Trace a request": one packet down the four layers on click, each layer noting
+  // what it does on the way. One shot per click, never a loop. A data attribute,
+  // not a class: React rewrites className, which would drop is-open / is-paused.
+  const [tracing, setTracing] = useState(false);
+  useEffect(() => {
+    if (!tracing) return undefined;
+    const id = setTimeout(() => setTracing(false), TRACE_MS);
+    return () => clearTimeout(id);
+  }, [tracing]);
   // The request loop runs forever; off screen it would still restyle the stack every
   // frame, so pause every animation in it while the hero is out of view (all devices)
   useEffect(() => {
@@ -96,12 +109,13 @@ const HeroVisual = ({ className = "" }) => {
     return () => io.disconnect();
   }, []);
 
-  // Pointer tilt, "open the stack" on hover and on scroll, desktop only:
-  // CSS variables written once per frame, no React re-render
+  // Pointer tilt and "open the stack" on hover (desktop), and the spread as the
+  // hero scrolls away (every device): CSS variables written once per frame, no
+  // React re-render
   useEffect(() => {
     const el = root.current;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     let raf = 0;
     let x = 0;
     let y = 0;
@@ -126,10 +140,11 @@ const HeroVisual = ({ className = "" }) => {
         const r = el.getBoundingClientRect();
         box = { left: r.left, top: r.top + sy, width: r.width, height: r.height };
       }
-      set("px", x.toFixed(2));
-      set("py", y.toFixed(2));
       // How far the hero has scrolled away, 0 → 1: the stack spreads as it leaves
       set("s", Math.min(1, Math.max(0, sy / window.innerHeight)).toFixed(2));
+      if (!fine) return;
+      set("px", x.toFixed(2));
+      set("py", y.toFixed(2));
       // The copy column sits on top of the visual, so :hover never fires: hit-test by hand
       const top = box.top - sy;
       el.classList.toggle(
@@ -157,7 +172,7 @@ const HeroVisual = ({ className = "" }) => {
       schedule();
     });
     io.observe(el);
-    window.addEventListener("pointermove", onMove, { passive: true });
+    if (fine) window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
@@ -169,9 +184,11 @@ const HeroVisual = ({ className = "" }) => {
     };
   }, []);
 
+  const trace = LAYERS.map(({ key }) => t(`home.trace.${key}`)).reverse();
+
   return (
-    <div className={`aspect-square ${className}`} aria-hidden="true">
-        <div ref={root} className="hs-root">
+    <div className={`aspect-square ${className}`}>
+        <div ref={root} className="hs-root" data-trace={tracing || undefined} aria-hidden="true">
           <div className="hs-halo" />
           <div className="hs-scene">
             <div className="hs-ground" />
@@ -188,7 +205,10 @@ const HeroVisual = ({ className = "" }) => {
                   <div className="hs-lit" />
                 </div>
                 {/* Outside the plate: the plate is flat, the label must stay 3D to face the viewer */}
-                <span className="hs-label">{t(`home.stack.${key}`)}</span>
+                <span className="hs-label">
+                  {t(`home.stack.${key}`)}
+                  <span className="hs-trace">{t(`home.trace.${key}`)}</span>
+                </span>
               </div>
             ))}
             <div className="hs-beam">
@@ -196,6 +216,28 @@ const HeroVisual = ({ className = "" }) => {
             </div>
           </div>
         </div>
+        {/* Shown where the layer labels are (phones, and xl up) */}
+        <button
+          type="button"
+          onClick={() => setTracing(true)}
+          disabled={tracing}
+          className="hs-trace-btn absolute bottom-[3%] left-1/2 inline-flex min-h-[44px] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-canvas/70 px-4 font-mono text-[0.75rem] text-muted backdrop-blur transition-colors duration-fast hover:border-line-strong hover:text-fg disabled:cursor-default disabled:text-fg md:hidden xl:inline-flex"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+          {t("home.trace.button")}
+        </button>
+        {/* On a phone the notes beside the labels would run off screen: a short log
+            in the corner instead (screen readers get the live region below) */}
+        <ol className="hs-log md:hidden" data-trace={tracing || undefined} aria-hidden="true">
+          {[...LAYERS].reverse().map(({ key }, n) => (
+            <li key={key} style={{ "--n": n }}>
+              <span>{String(n + 1).padStart(2, "0")}</span> {t(`home.trace.${key}`)}
+            </li>
+          ))}
+        </ol>
+        <p className="sr-only" aria-live="polite">
+          {tracing ? `${t("home.trace.done")} ${trace.join(", ")}.` : ""}
+        </p>
       </div>
 
   );

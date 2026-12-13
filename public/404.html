@@ -7,33 +7,104 @@
     <meta name="theme-color" content="#0a0a0b" />
     <title>Page not found | Mehdi Aichouch</title>
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <!-- An e-commerce "item not found" page in the site's style: the address that was
+         asked for, a search that filters the real pages, and the way home in both
+         languages. Works without JavaScript (the list is plain links); the script only
+         fills in the address and filters the list. Served with status 404 by vercel.json. -->
     <style>
       @font-face { font-family: "Geist"; font-weight: 400; font-display: swap; src: url("/fonts/geist-sans-400.woff2") format("woff2"); }
       @font-face { font-family: "Geist"; font-weight: 600; font-display: swap; src: url("/fonts/geist-sans-600.woff2") format("woff2"); }
       @font-face { font-family: "Geist Mono"; font-weight: 400; font-display: swap; src: url("/fonts/geist-mono-400.woff2") format("woff2"); }
+      :root { --bg: #0a0a0b; --surface: #141417; --surface-2: #1a1a1e; --text: #ededee; --muted: #9a9aa3; --line: #2a2a30; --accent: #4cc9ff; }
       * { box-sizing: border-box; }
-      html { background: #0a0a0b; color: #ededee; font-family: "Geist", system-ui, sans-serif; }
-      body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 2rem; }
-      main { max-width: 34rem; }
-      .eyebrow { margin: 0; font-family: "Geist Mono", ui-monospace, monospace; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: #9a9aa3; }
-      h1 { margin: 1.5rem 0 0; font-size: clamp(2.4rem, 8vw, 4rem); font-weight: 600; line-height: 1; letter-spacing: -0.05em; }
-      p { color: #9a9aa3; font-size: 1.1rem; line-height: 1.6; }
+      html { background: var(--bg); color: var(--text); font-family: "Geist", system-ui, sans-serif; color-scheme: dark; }
+      body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 2rem 1.25rem; }
+      main { width: 100%; max-width: 36rem; }
+      .eyebrow { margin: 0; color: var(--muted); font-size: 0.95rem; }
+      h1 { margin: 0.75rem 0 0; font-size: clamp(2.3rem, 8vw, 3.6rem); font-weight: 600; line-height: 1; letter-spacing: -0.05em; }
+      p { color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
+      .receipt { margin-top: 1.75rem; padding: 1rem 1.1rem 1.25rem; background: var(--surface-2); border-radius: 4px; font: 400 0.8rem/1.6 "Geist Mono", ui-monospace, monospace; color: var(--text);
+        -webkit-mask: radial-gradient(circle at 50% 100%, transparent 3.5px, #000 4px) bottom / 12px 100% repeat-x; mask: radial-gradient(circle at 50% 100%, transparent 3.5px, #000 4px) bottom / 12px 100% repeat-x; }
+      .row { display: flex; gap: 0.75rem; }
+      .row span:first-child { color: var(--muted); }
+      .row .leader { flex: 1; border-bottom: 1px dashed var(--line); transform: translateY(-0.35em); }
+      .row .value { max-width: 60%; overflow-wrap: anywhere; text-align: right; }
+      .row.total { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--line); }
+      .row.total .value { color: var(--accent); }
+      label { display: block; margin-top: 2rem; color: var(--muted); font-size: 0.9rem; }
+      input { margin-top: 0.5rem; width: 100%; height: 3rem; padding: 0 1rem; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 1rem; }
+      input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(76 201 255 / 0.25); }
+      ul { list-style: none; margin: 0.75rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+      li a { display: flex; justify-content: space-between; gap: 1rem; min-height: 44px; align-items: center; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+      li a span { color: var(--muted); font: 400 0.75rem "Geist Mono", ui-monospace, monospace; }
+      li a:hover { color: var(--accent); }
+      .empty { margin: 0.75rem 0 0; font-size: 0.95rem; }
       .links { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
-      a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border-radius: 999px; border: 1px solid #2a2a30; color: #ededee; font-weight: 600; text-decoration: none; }
-      a:first-child { background: #4cc9ff; border-color: #4cc9ff; color: #0a0a0b; }
-      a:focus-visible { outline: 2px solid #4cc9ff; outline-offset: 3px; }
+      .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border-radius: 999px; border: 1px solid var(--line); color: var(--text); font-weight: 600; text-decoration: none; }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      [hidden] { display: none !important; }
     </style>
   </head>
   <body>
     <main>
-      <p class="eyebrow">Mehdi Aichouch · 404</p>
-      <h1>Page not found.</h1>
-      <p>This address doesn't exist on mehdiaichouch.com. The portfolio is a single page, in English and in French.</p>
-      <p lang="fr">Cette adresse n'existe pas. Le portfolio tient sur une seule page, en anglais et en français.</p>
+      <p class="eyebrow">Error 404</p>
+      <h1>This page is out of stock.</h1>
+      <p>Nothing on mehdiaichouch.com matches this address. Search the site below, or go back to the portfolio.</p>
+      <p lang="fr">Cette adresse ne correspond à rien sur le site. Cherchez ci-dessous, ou revenez au portfolio.</p>
+
+      <div class="receipt" aria-label="Order details">
+        <div class="row"><span>Requested</span><span class="leader" aria-hidden="true"></span><span class="value" id="path">this address</span></div>
+        <div class="row"><span>In stock</span><span class="leader" aria-hidden="true"></span><span class="value">0</span></div>
+        <div class="row total"><span>Status</span><span class="leader" aria-hidden="true"></span><span class="value">Not found</span></div>
+      </div>
+
+      <label for="q">Search the site</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Shopify, Carhartt, contact..." aria-controls="results" />
+      <ul id="results">
+        <li><a href="/#portfolio">Work <span>section</span></a></li>
+        <li><a href="/work/carhartt-wip-b2b">B2B Carhartt WIP <span>case study</span></a></li>
+        <li><a href="/work/anita">Anita <span>case study</span></a></li>
+        <li><a href="/work/edwin-europe">Edwin Europe <span>case study</span></a></li>
+        <li><a href="/work/cafea-espresso">CAFEA Espresso <span>case study</span></a></li>
+        <li><a href="/#skills" data-keys="shopify magento laravel react php mysql">Skills <span>section</span></a></li>
+        <li><a href="/#experience" data-keys="resume cv morocommerce freelance">Experience <span>section</span></a></li>
+        <li><a href="/#about">About <span>section</span></a></li>
+        <li><a href="/#contact" data-keys="email hire message">Contact <span>section</span></a></li>
+        <li><a href="/fr" lang="fr" data-keys="francais french">Version française <span>page</span></a></li>
+      </ul>
+      <p class="empty" id="empty" role="status" hidden>No page matches. Try “Shopify” or “contact”.</p>
+
       <div class="links">
-        <a href="/">Go to the portfolio</a>
-        <a href="/fr" lang="fr">Version française</a>
+        <a class="btn primary" href="/">Back to the portfolio</a>
+        <a class="btn" href="/fr" lang="fr">Version française</a>
       </div>
     </main>
+    <script>
+      // The address that wasn't found, as text (never as HTML)
+      var path = location.pathname;
+      try { path = decodeURIComponent(path); } catch (e) {}
+      document.getElementById("path").textContent = path;
+      var input = document.getElementById("q");
+      var rows = Array.prototype.slice.call(document.querySelectorAll("#results li"));
+      var empty = document.getElementById("empty");
+      var fold = function (s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); };
+      input.addEventListener("input", function () {
+        var q = fold(input.value.trim());
+        var shown = 0;
+        rows.forEach(function (li) {
+          var a = li.querySelector("a");
+          var match = !q || fold(a.textContent + " " + (a.getAttribute("data-keys") || "")).indexOf(q) !== -1;
+          li.hidden = !match;
+          if (match) shown += 1;
+        });
+        empty.hidden = shown > 0;
+      });
+      input.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        var first = rows.filter(function (li) { return !li.hidden; })[0];
+        if (first) location.href = first.querySelector("a").getAttribute("href");
+      });
+    </script>
   </body>
 </html>

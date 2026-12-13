@@ -8,22 +8,41 @@ import { DUR, EASE } from "../lib/motion";
 const fesTime = () =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Casablanca", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
 
+// The sky over Fès right now, from its local hour: the footer's name takes its
+// colour (data-sky on the footer, gradients in index.css). Roughly the year's
+// average sunrise and sunset; close enough for a colour.
+const fesSky = () => {
+  const hour = Number(fesTime().slice(0, 2));
+  if (hour >= 5 && hour < 8) return "dawn";
+  if (hour >= 8 && hour < 17) return "day";
+  if (hour >= 17 && hour < 20) return "dusk";
+  return "night";
+};
+
 // "It's 18:24 in Fès", refreshed twice a minute (text only, no animation).
 // Hidden until mounted: the prerendered HTML can't know what time it is, and the first
 // client render has to match it.
-const LocalTime = ({ sentence }) => {
+const LocalTime = ({ sentence, skyNote, onSky }) => {
   const [time, setTime] = useState("");
+  const [sky, setSky] = useState("");
   useEffect(() => {
-    setTime(fesTime());
-    const id = setInterval(() => setTime(fesTime()), 30000);
+    const tick = () => {
+      setTime(fesTime());
+      setSky(fesSky());
+    };
+    tick();
+    const id = setInterval(tick, 30000);
     return () => clearInterval(id);
   }, []);
+  useEffect(() => {
+    if (sky) onSky(sky);
+  }, [sky, onSky]);
   const [before, after] = sentence.split("{time}");
   return (
     <p className={time ? undefined : "invisible"}>
       {before}
       <span className="tabular-nums text-fg">{time || "00:00"}</span>
-      {after}
+      {after} {skyNote(sky)}
     </p>
   );
 };
@@ -109,11 +128,12 @@ const Footer = () => {
 
   const ref = useRef(null);
   const reduce = useReducedMotion();
+  const [sky, setSky] = useState(null);
   const { progress, shown, curtain } = useFooterReveal(ref);
   const y = useTransform(progress, [0, 1], curtain && !reduce ? ["-30%", "0%"] : ["0%", "0%"]);
 
   return (
-    <footer ref={ref} className="footer-curtain overflow-hidden border-t border-line">
+    <footer ref={ref} data-sky={sky ?? undefined} className="footer-curtain overflow-hidden border-t border-line">
       <m.div style={{ y }} className="relative isolate">
       <div className="topo-bg pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
       <div className="page pt-16 md:pt-24">
@@ -125,7 +145,11 @@ const Footer = () => {
           <p className="text-fg">
             &copy; {new Date().getFullYear()} Mehdi Aichouch. {t("footer.location")}
           </p>
-          <LocalTime sentence={t("footer.localTime")} />
+          <LocalTime
+            sentence={t("footer.localTime")}
+            skyNote={(phase) => (phase ? t("footer.skyNote").replace("{phase}", t(`footer.sky.${phase}`)) : "")}
+            onSky={setSky}
+          />
           <p>{t("footer.builtWith")}</p>
         </div>
 

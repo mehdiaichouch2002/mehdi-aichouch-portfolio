@@ -38,10 +38,14 @@ const Home = () => {
           <div className="fluted -right-10 top-24 hidden h-[300px] w-[150px] opacity-70 sm:block lg:right-[9%] lg:top-[20%] lg:h-[58%] lg:w-[15%] lg:opacity-100" />
         </div>
 
-        {/* Decorative behind the copy on small screens, its own column on large ones */}
-        <HeroVisual className="pointer-events-none absolute -right-24 top-16 -z-10 w-[min(110vw,520px)] opacity-40 lg:pointer-events-auto lg:-right-6 lg:top-1/2 lg:w-[46%] lg:max-w-[620px] lg:-translate-y-1/2 lg:opacity-100" />
+        {/* On a phone, in the flow under the buttons, labels readable; on tablets
+            decorative behind the copy; its own column on large screens */}
+        <HeroVisual className="relative order-2 mx-auto -mb-4 mt-4 w-[min(96vw,420px)] md:pointer-events-none md:absolute md:-right-24 md:top-16 md:-z-10 md:order-none md:m-0 md:w-[min(110vw,520px)] md:opacity-40 lg:pointer-events-auto lg:z-0 lg:-right-6 lg:top-1/2 lg:w-[46%] lg:max-w-[620px] lg:-translate-y-1/2 lg:opacity-100" />
 
-        <div className="my-auto">
+        {/* From lg the copy column's box covers the stack beside it: clicks go through
+            to the stack's button, except on the column's own links, buttons and
+            layer phrases */}
+        <div className="order-1 my-auto lg:pointer-events-none lg:relative lg:z-10 lg:[&_.hero-layer]:pointer-events-auto lg:[&_a]:pointer-events-auto lg:[&_button]:pointer-events-auto">
           {/* The name is part of the h1 (it is what people search for), styled as the eyebrow */}
           <h1 id="hero-title">
             <span className="eyebrow hero-in block font-normal">{t("home.eyebrow")}</span>{" "}
@@ -79,7 +83,7 @@ const Home = () => {
           </p>
         </div>
 
-        <div className="hero-in mt-14 border-t border-line pt-5" style={{ "--d": "560ms" }}>
+        <div className="hero-in order-3 mt-14 border-t border-line pt-5" style={{ "--d": "560ms" }}>
           <p className="eyebrow">{t("home.liveStores")}</p>
           <ul className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
             {liveStores.map((store) => (

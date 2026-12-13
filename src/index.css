@@ -564,7 +564,7 @@
 }
 .footer-mark-word {
   /* Holographic, fading into the page toward the bottom; the grain sits on the glyphs */
-  background-image: var(--grain-strong), linear-gradient(to bottom, rgb(var(--text)) 10%, transparent 75%), var(--iris);
+  background-image: var(--grain-strong), linear-gradient(to bottom, rgb(var(--text)) 10%, transparent 75%), var(--sky, var(--iris));
   background-size: 180px 180px, 100% 100%, 100% 100%;
   background-blend-mode: overlay, normal, normal;
   -webkit-background-clip: text;
@@ -573,6 +573,21 @@
   padding-right: 0.04em;
   -webkit-mask-image: linear-gradient(to bottom, #000 35%, rgb(0 0 0 / 0.12));
   mask-image: linear-gradient(to bottom, #000 35%, rgb(0 0 0 / 0.12));
+}
+
+/* The sky over Fès right now (Footer.jsx sets data-sky from the local hour): the
+   wordmark keeps the iris spectrum's grain and fade, in that hour's colours */
+.footer-curtain[data-sky="dawn"] {
+  --sky: linear-gradient(100deg, rgb(255 190 160), rgb(255 160 200) 38%, rgb(190 160 255) 70%, rgb(120 200 255));
+}
+.footer-curtain[data-sky="day"] {
+  --sky: linear-gradient(100deg, rgb(76 201 255), rgb(159 245 220) 40%, rgb(210 240 255) 70%, rgb(76 201 255));
+}
+.footer-curtain[data-sky="dusk"] {
+  --sky: linear-gradient(100deg, rgb(255 160 120), rgb(255 120 170) 35%, rgb(170 130 255) 68%, rgb(90 120 230));
+}
+.footer-curtain[data-sky="night"] {
+  --sky: linear-gradient(100deg, rgb(110 120 240), rgb(157 140 255) 40%, rgb(76 201 255) 75%, rgb(80 90 200));
 }
 
 /* Footer curtain (Footer.jsx): <main> is an opaque sheet that scrolls up off the
@@ -918,9 +933,82 @@ html.lenis.lenis-stopped {
   animation-play-state: paused !important;
 }
 
-/* From xl only: at lg the labels would run past the viewport edge */
-@media (max-width: 1279px) {
+/* Labels on phones (the stack sits under the copy, with room beside it) and from
+   xl; between, the stack is behind the copy or the labels would run off screen */
+@media (min-width: 768px) and (max-width: 1279px) {
   .hs-label { display: none; }
+}
+@media (max-width: 767px) {
+  .hs-scene {
+    transform: translateX(-18cqw) rotateX(var(--rx)) rotateZ(var(--rz)) translateZ(calc(var(--gap) * -1.5));
+  }
+  .hs-label { font-size: 10px; }
+  .hs-trace { display: none; }
+}
+@media (max-width: 380px) {
+  .hs-scene {
+    transform: translateX(-25cqw) rotateX(var(--rx)) rotateZ(var(--rz)) translateZ(calc(var(--gap) * -1.5));
+  }
+}
+/* The phone's trace log, top left of the visual: one line per layer as it's reached */
+.hs-log {
+  position: absolute;
+  left: 3%;
+  top: 2%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 10px/1.7 "Geist Mono", ui-monospace, monospace;
+  color: rgb(var(--accent));
+  pointer-events: none;
+}
+.hs-log li {
+  opacity: 0;
+}
+.hs-log li span {
+  color: rgb(var(--muted));
+}
+.hs-log[data-trace] li {
+  animation: hs-trace-in var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(var(--n) * 0.9s);
+}
+
+/* "Trace a request" (HeroVisual.jsx): one packet down the stack, each layer
+   pinging as it passes and noting what it does. Layer i is reached at
+   (3 - i) × 0.9s; the loop's own packet and pings step aside meanwhile. */
+.hs-trace {
+  position: absolute;
+  left: calc(3.5cqw + 0.6em);
+  top: calc(100% + 0.5em);
+  letter-spacing: 0.02em;
+  color: rgb(var(--accent));
+  opacity: 0;
+}
+.hs-root[data-trace] .hs-packet {
+  animation: hs-trace-packet 3s linear both;
+}
+.hs-root[data-trace] .hs-ping {
+  animation: hs-trace-ping 3s linear both;
+  animation-delay: calc((3 - var(--i)) * 0.9s);
+}
+.hs-root[data-trace] .hs-trace {
+  animation: hs-trace-in var(--dur-base) var(--ease-out) both;
+  animation-delay: calc((3 - var(--i)) * 0.9s);
+}
+@keyframes hs-trace-packet {
+  0%       { transform: translateY(0); opacity: 0; }
+  4%       { opacity: 1; }
+  90%      { transform: translateY(calc(var(--gap) * 3)); opacity: 1; }
+  100%     { transform: translateY(calc(var(--gap) * 3)); opacity: 0; }
+}
+@keyframes hs-trace-ping {
+  0%       { opacity: 0; }
+  3%       { opacity: 1; }
+  30%, 100% { opacity: 0; }
+}
+@keyframes hs-trace-in {
+  from { opacity: 0; transform: translateX(-0.4em); }
+  to   { opacity: 1; transform: none; }
 }
 
 @keyframes hs-in {
