@@ -499,12 +499,20 @@ describe("URLs", () => {
     expect(screen.getAllByRole("link", { name: "Mehdi Aichouch" })[0]).toHaveAttribute("href", "/fr");
   });
 
-  test("old #portfolio and #home addresses are rewritten", async () => {
+  test("a section link scrolls without writing #section in the address", () => {
+    render(<App />);
+    const nav = screen.getAllByRole("navigation")[0];
+    fireEvent.click(within(nav).getAllByRole("link", { name: /^skills$/i })[0]);
+    expect(window.location.pathname + window.location.hash).toBe("/");
+    expect(document.getElementById("skills")).toHaveFocus();
+  });
+
+  test("a shared #section link lands, then the address drops the hash (old #portfolio too)", async () => {
     window.history.replaceState(null, "", "/#portfolio");
     const { unmount } = render(<App />);
-    await waitFor(() => expect(window.location.hash).toBe("#work"));
+    await waitFor(() => expect(window.location.href).toMatch(/\/$/));
     unmount();
-    window.history.replaceState(null, "", "/fr#home");
+    window.history.replaceState(null, "", "/fr#contact");
     render(<App />);
     await waitFor(() => expect(window.location.href).toMatch(/\/fr$/));
   });

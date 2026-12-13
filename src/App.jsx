@@ -13,6 +13,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import ResumeLanguageModal from "./components/common/ResumeLanguageModal";
 import AIChatAssistant from "./components/chat/AIChatAssistant";
 import { startSmoothScroll } from "./lib/smoothScroll";
+import { installSectionLinks } from "./lib/sectionLinks";
 
 // The hero renders in the first pass. Everything below the fold renders right after,
 // inside a transition, so React time-slices that rendering instead of running it
@@ -29,16 +30,17 @@ const useBelowFold = (prerendered) => {
     startTransition(() => setReady(true));
   }, []);
 
-  // A deep link like /#contact points at a section that didn't exist on first paint.
-  // Old addresses still land: #portfolio is now #work, and #home is the page itself.
+  // A shared link like /fr#contact lands on its section (which may not have existed
+  // on first paint), then the address drops the hash: the URL names pages, not
+  // scroll positions (lib/sectionLinks.js). Old links still land: #portfolio is now
+  // #work, and #home is the top of the page.
   useEffect(() => {
     if (!ready || !window.location.hash) return;
-    let id = window.location.hash.slice(1);
-    if (id in HASH_ALIASES) {
-      id = HASH_ALIASES[id];
-      window.history.replaceState(null, "", window.location.pathname + (id ? `#${id}` : ""));
-    }
-    if (id) document.getElementById(id)?.scrollIntoView();
+    const raw = window.location.hash.slice(1);
+    const id = raw in HASH_ALIASES ? HASH_ALIASES[raw] : raw;
+    const target = id && document.getElementById(id);
+    if (target) target.scrollIntoView();
+    if (target || raw in HASH_ALIASES) window.history.replaceState(null, "", window.location.pathname + window.location.search);
   }, [ready]);
 
   return ready;
@@ -53,6 +55,7 @@ function App({ prerendered = false, initialLang, initialPath }) {
   const belowFold = useBelowFold(prerendered);
   // Desktop inertial scrolling, loaded when the page is idle (see lib/smoothScroll.js)
   useEffect(() => startSmoothScroll(), []);
+  useEffect(() => installSectionLinks(), []);
 
   return (
     // Features are passed synchronously on purpose: they're already in the main bundle

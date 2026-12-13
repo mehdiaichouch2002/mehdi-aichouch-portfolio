@@ -36,8 +36,8 @@ export const startSmoothScroll = () => {
         autoRaf: false,
         lerp: 0.1,
         wheelMultiplier: 1,
-        // In-page <a href="#id"> links are handled by onAnchor below, not by
-        // Lenis: its own handler scrolls without putting the #section in the URL
+        // In-page <a href="#id"> links go through lib/sectionLinks.js on every
+        // device (it calls scrollToTarget, which uses this instance)
         anchors: false,
         // Chat history, dialogs and other scroll boxes scroll on their own
         allowNestedScroll: true,
@@ -49,30 +49,13 @@ export const startSmoothScroll = () => {
       observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
       sync();
       frame.update(step, true);
-      document.addEventListener("click", onAnchor);
     });
-
-  // A section link scrolls smoothly and puts its #section in the address bar, as a
-  // native anchor would (so it can be copied and Back returns). Left to the browser:
-  // modified clicks, links a handler already took (defaultPrevented), and the skip
-  // link, whose native jump also moves keyboard focus into <main>.
-  const onAnchor = (e) => {
-    if (!lenis || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const hash = e.target.closest?.('a[href^="#"]')?.getAttribute("href");
-    if (!hash || hash === "#main") return;
-    const target = document.getElementById(hash.slice(1));
-    if (!target) return;
-    e.preventDefault();
-    if (window.location.hash !== hash) window.history.pushState(null, "", hash);
-    lenis.scrollTo(target); // Lenis already lands below scroll-padding-top (the fixed header)
-  };
 
   const id = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 2000 }) : setTimeout(run, 600);
   return () => {
     cancelled = true;
     (window.cancelIdleCallback || clearTimeout)(id);
     cancelFrame(step);
-    document.removeEventListener("click", onAnchor);
     observer?.disconnect();
     lenis?.destroy();
     lenis = null;

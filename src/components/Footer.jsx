@@ -49,7 +49,7 @@ const Footer = () => {
           <p id="footer-elsewhere" className="eyebrow">
             {t("footer.elsewhere")}
           </p>
-          <ul className="mt-3 grid grid-cols-2 gap-x-10 gap-y-1">
+          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 md:flex-col">
             {[...contactLinks, ...socialLinks].map(({ label, href }) => (
               <li key={label}>
                 <a

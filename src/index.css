@@ -524,6 +524,12 @@
   .group:hover .roll-b { transform: none; }
 }
 
+/* A section link focuses its section (lib/sectionLinks.js) so Tab continues from
+   there; the section itself shows no ring */
+section[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* The page background: grain over the base colour */
 .page-sheet {
   background-color: rgb(var(--bg));

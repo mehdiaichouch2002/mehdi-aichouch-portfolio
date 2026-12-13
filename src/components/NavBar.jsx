@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { cancelFrame, frame, m } from "motion/react";
 import navLinks from "../data/navLinks";
-import { langFromPath, langPath } from "../data/site";
+import { langPath } from "../data/site";
 import useScrolled from "../hooks/useScrolled";
 import { useLanguage } from "../context/LanguageContext";
 import ScrollProgress from "./common/ScrollProgress";
@@ -19,12 +19,12 @@ const ENDONYM = { en: "English", fr: "Français" };
 const sectionLinks = navLinks.filter(({ link }) => link !== "home");
 
 // The top of the page is the language's home page (/ or /fr), never "#home": a plain
-// click scrolls up and clears any #section from the address bar
+// click scrolls up without reloading
 const goHome = (e, lang) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   e.preventDefault();
   const home = langPath(lang);
-  if (window.location.pathname + window.location.hash !== home) window.history.pushState(null, "", home);
+  if (window.location.pathname + window.location.hash !== home) window.history.replaceState(null, "", home);
   scrollToTarget(0);
 };
 const sectionHref = (link, lang) => (link === "home" ? langPath(lang) : `#${link}`);
@@ -123,7 +123,6 @@ const useActiveSection = () => {
     // read phase of Motion's frame loop, so it never forces a style/layout pass.
     let tops = null;
     let height = 0;
-    let last = "home";
     const measure = () => {
       tops = navLinks.map(({ link }) => [link, document.getElementById(link)?.offsetTop ?? Infinity]);
       height = document.documentElement.scrollHeight;
@@ -137,15 +136,6 @@ const useActiveSection = () => {
       let current = "home";
       for (const [link, top] of tops) if (top - NAV_HEIGHT - 120 <= scrollY) current = link;
       setActive(current); // React skips the render when the value is unchanged
-      // Scrolled back up to the top from a section: the leftover #section in the
-      // address bar no longer says where the visitor is, so drop it. Only on a return
-      // to the top (a click on a section link starts from the top too), and only on
-      // the home pages, never a case study's URL.
-      const path = window.location.pathname;
-      if (current === "home" && last !== "home" && window.location.hash && langPath(langFromPath(path)) === path) {
-        window.history.replaceState(null, "", path);
-      }
-      last = current;
     };
     const onScroll = () => frame.read(update);
     window.addEventListener("scroll", onScroll, { passive: true });
