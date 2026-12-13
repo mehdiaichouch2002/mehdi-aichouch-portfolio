@@ -3,13 +3,29 @@ import { submitContact } from "../services/contactService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const INITIAL_FORM = { name: "", email: "", message: "" };
+// need: the "What you need" choices (step 1), timeline/budget: step 2 (optional),
+// name/email/message: step 3, the only required fields
+const INITIAL_FORM = { need: [], timeline: "", budget: "", name: "", email: "", message: "" };
+const REQUIRED = ["name", "email", "message"];
+
+// The choices go at the top of the message, so they reach the inbox with it
+// (field names in English, the values as the visitor saw them)
+const withOrder = ({ need, timeline, budget, message }) => {
+  const lines = [
+    need.length && `Need: ${need.join(", ")}`,
+    timeline && `Timeline: ${timeline}`,
+    budget && `Budget: ${budget}`,
+  ].filter(Boolean);
+  return lines.length ? `${lines.join("\n")}\n\n${message}` : message;
+};
 
 const useContactForm = () => {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [formErrors, setFormErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [notification, setNotification] = useState(null);
+  // What was sent, shown as the confirmation receipt until "Send another message"
+  const [sent, setSent] = useState(null);
 
   useEffect(() => {
     if (!notification) return;
@@ -26,7 +42,14 @@ const useContactForm = () => {
   }, [isLoading]);
 
   const handleChange = useCallback((e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
+    if (type === "checkbox") {
+      setFormData((prev) => ({
+        ...prev,
+        [name]: checked ? [...prev[name], value] : prev[name].filter((v) => v !== value),
+      }));
+      return;
+    }
     setFormData((prev) => ({ ...prev, [name]: value }));
 
     if (name === "email") {
@@ -43,7 +66,7 @@ const useContactForm = () => {
     e.preventDefault();
     const errors = {};
 
-    Object.keys(formData).forEach((field) => {
+    REQUIRED.forEach((field) => {
       if (!formData[field].trim()) errors[field] = true;
     });
 
@@ -52,12 +75,14 @@ const useContactForm = () => {
     }
 
     setFormErrors(errors);
-    if (Object.keys(errors).length > 0) return;
+    if (Object.keys(errors).length > 0) return errors;
 
     setIsLoading(true);
     try {
       await submitContact({
-        ...formData,
+        name: formData.name,
+        email: formData.email,
+        message: withOrder(formData),
         time: new Date().toLocaleString("en-US", {
           weekday: "long",
           year: "numeric",
@@ -67,8 +92,8 @@ const useContactForm = () => {
           minute: "2-digit",
         }),
       });
+      setSent(formData);
       setFormData(INITIAL_FORM);
-      setNotification("success");
     } catch {
       setNotification("error");
     } finally {
@@ -84,6 +109,8 @@ const useContactForm = () => {
     handleChange,
     handleSubmit,
     setNotification,
+    sent,
+    reset: () => setSent(null),
   };
 };
 
