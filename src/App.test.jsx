@@ -13,7 +13,7 @@ describe("App smoke test", () => {
     expect(screen.getByRole("heading", { name: /^skills$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: /^about$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: /^experience$/i })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /what do you need/i })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /what's it about/i })).toBeInTheDocument();
   });
 
   test("renders navigation with all section links", () => {
@@ -178,82 +178,46 @@ describe("Resume modal", () => {
   });
 });
 
-// The contact form is a three-step checkout; the details are step 3
-const toDetails = () => fireEvent.click(screen.getByRole("button", { name: /your details/i }));
-
 describe("Contact form validation", () => {
-  test("shows an inline error for every empty field on submit", async () => {
+  test("shows every field at once and an inline error for each empty one on submit", async () => {
     render(<App />);
-    toDetails();
+    expect(screen.getByLabelText(/^name$/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^email$/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^message$/i)).toBeInTheDocument();
 
-    fireEvent.click(await screen.findByRole("button", { name: /send message/i }));
+    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
 
     expect(await screen.findByText(/enter your name/i)).toBeInTheDocument();
     expect(screen.getByText(/enter a valid email address/i)).toBeInTheDocument();
     expect(screen.getByText(/enter a message/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^name$/i)).toHaveFocus();
   });
 
   test("shows an inline error for an invalid email", async () => {
     render(<App />);
-    toDetails();
-
-    fireEvent.change(await screen.findByLabelText(/^email$/i), {
-      target: { value: "not-an-email" },
-    });
-
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: "not-an-email" } });
     expect(await screen.findByText(/enter a valid email address/i)).toBeInTheDocument();
   });
 
   test("clears the field error once the user types", async () => {
     render(<App />);
-    toDetails();
-
-    fireEvent.click(await screen.findByRole("button", { name: /send message/i }));
+    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
     expect(await screen.findByText(/enter your name/i)).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(/^name$/i), {
-      target: { value: "Jane" },
-    });
-
+    fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Jane" } });
     expect(screen.queryByText(/enter your name/i)).not.toBeInTheDocument();
   });
 });
 
-describe("Contact checkout", () => {
-  test("walks through the steps, mirrors the choices and can skip the optional one", async () => {
-    render(<App />);
-    const summary = screen.getByRole("complementary", { name: /order summary/i });
-
-    // Step 1: choices, mirrored in the summary
-    expect(screen.getByRole("group", { name: /what do you need/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Shopify store" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Full-time role" }));
-    expect(within(summary).getByText("Shopify store, Full-time role")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /what you need/i })).toHaveAttribute("aria-current", "step");
-
-    // Step 2 is optional: skip it
-    fireEvent.click(screen.getByRole("button", { name: /continue/i }));
-    const plan = await screen.findByRole("group", { name: /when, and what budget/i });
-    await waitFor(() => expect(within(plan).getByText(/^when, and what budget/i)).toHaveFocus());
-    fireEvent.click(screen.getByRole("button", { name: /^skip$/i }));
-
-    // Step 3: the details, then Back returns with the choices kept
-    expect(await screen.findByLabelText(/^name$/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /^back$/i }));
-    fireEvent.click(screen.getByRole("button", { name: /what you need/i }));
-    expect(await screen.findByRole("checkbox", { name: "Shopify store" })).toBeChecked();
-  });
-
-  test("puts the choices at the top of the email and confirms with a receipt", async () => {
+describe("Contact form sending", () => {
+  test("puts the chosen topics at the top of the email and confirms", async () => {
     const service = require("./services/contactService");
     const submit = jest.spyOn(service, "submitContact").mockResolvedValue({});
     render(<App />);
 
     fireEvent.click(screen.getByRole("checkbox", { name: "Magento work" }));
-    fireEvent.click(screen.getByRole("button", { name: /timeline and budget/i }));
-    fireEvent.click(await screen.findByRole("radio", { name: "Within a month" }));
-    toDetails();
-    fireEvent.change(await screen.findByLabelText(/^name$/i), { target: { value: "Jane" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Full-time role" }));
+    fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Jane" } });
     fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: "jane@company.com" } });
     fireEvent.change(screen.getByLabelText(/^message$/i), { target: { value: "Hello" } });
     fireEvent.click(screen.getByRole("button", { name: /send message/i }));
@@ -262,11 +226,26 @@ describe("Contact checkout", () => {
     expect(submit.mock.calls[0][0]).toMatchObject({
       name: "Jane",
       email: "jane@company.com",
-      message: "Need: Magento work\nTimeline: Within a month\n\nHello",
+      message: "Need: Magento work, Full-time role\n\nHello",
     });
-    const receipt = await screen.findByRole("status", { name: /message sent/i });
-    expect(within(receipt).getByText("Order confirmed")).toBeInTheDocument();
-    expect(within(receipt).getByText("From me, by email")).toBeInTheDocument();
+    const done = await screen.findByRole("status", { name: /message sent/i });
+    expect(within(done).getByText("Thanks, Jane. I'll reply to jane@company.com myself.")).toBeInTheDocument();
+
+    fireEvent.click(within(done).getByRole("button", { name: /send another message/i }));
+    expect(screen.getByLabelText(/^name$/i)).toHaveValue("");
+    submit.mockRestore();
+  });
+
+  test("sends without any topic chosen", async () => {
+    const service = require("./services/contactService");
+    const submit = jest.spyOn(service, "submitContact").mockResolvedValue({});
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Jane" } });
+    fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: "jane@company.com" } });
+    fireEvent.change(screen.getByLabelText(/^message$/i), { target: { value: "Hello" } });
+    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
+    await waitFor(() => expect(submit).toHaveBeenCalled());
+    expect(submit.mock.calls[0][0].message).toBe("Hello");
     submit.mockRestore();
   });
 });

@@ -3,28 +3,20 @@ import { submitContact } from "../services/contactService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// need: the "What you need" choices (step 1), timeline/budget: step 2 (optional),
-// name/email/message: step 3, the only required fields
-const INITIAL_FORM = { need: [], timeline: "", budget: "", name: "", email: "", message: "" };
+// need: the optional topic chips; name/email/message are required
+const INITIAL_FORM = { need: [], name: "", email: "", message: "" };
 const REQUIRED = ["name", "email", "message"];
 
-// The choices go at the top of the message, so they reach the inbox with it
-// (field names in English, the values as the visitor saw them)
-const withOrder = ({ need, timeline, budget, message }) => {
-  const lines = [
-    need.length && `Need: ${need.join(", ")}`,
-    timeline && `Timeline: ${timeline}`,
-    budget && `Budget: ${budget}`,
-  ].filter(Boolean);
-  return lines.length ? `${lines.join("\n")}\n\n${message}` : message;
-};
+// The chosen topics go at the top of the message, so they reach the inbox with it
+// (field name in English, the values as the visitor saw them)
+const withTopics = ({ need, message }) => (need.length ? `Need: ${need.join(", ")}\n\n${message}` : message);
 
 const useContactForm = () => {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [formErrors, setFormErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [notification, setNotification] = useState(null);
-  // What was sent, shown as the confirmation receipt until "Send another message"
+  // What was sent, for the confirmation shown until "Send another message"
   const [sent, setSent] = useState(null);
 
   useEffect(() => {
@@ -82,7 +74,7 @@ const useContactForm = () => {
       await submitContact({
         name: formData.name,
         email: formData.email,
-        message: withOrder(formData),
+        message: withTopics(formData),
         time: new Date().toLocaleString("en-US", {
           weekday: "long",
           year: "numeric",

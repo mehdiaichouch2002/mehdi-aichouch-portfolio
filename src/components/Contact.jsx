@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
-import { FiArrowLeft, FiArrowUpRight, FiCheck, FiCopy, FiDownload, FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
+import { FiArrowUpRight, FiCheck, FiCopy, FiDownload, FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
 import useContactForm from "../hooks/useContactForm";
 import LoadingOverlay from "./common/LoadingOverlay";
 import Notification from "./common/Notification";
-import AsciiField from "./common/AsciiField";
 import SectionHeader from "./common/SectionHeader";
 import Magnetic from "./motion/Magnetic";
 import Reveal from "./motion/Reveal";
@@ -88,43 +87,23 @@ const Choice = ({ type, name, value, checked, onChange }) => (
   </label>
 );
 
-// The receipt shown once the message is sent: what was ordered, and who replies
-const Confirmation = ({ sent, t, onAgain }) => {
-  const lines = [
-    [t("contact.summaryLabels.need"), sent.need.join(", ")],
-    [t("contact.summaryLabels.timeline"), sent.timeline],
-    [t("contact.summaryLabels.name"), sent.name],
-  ].filter(([, value]) => value);
-  return (
-    <div className="card p-6 md:p-10" role="status" aria-labelledby="contact-sent">
-      <h3 id="contact-sent" className="text-[1.6rem] tracking-[-0.03em]">
-        {t("contact.confirmed.heading")}
-      </h3>
-      <div className="receipt mt-6 max-w-[26rem]">
-        <p className="receipt-head">
-          <span>{t("contact.confirmed.title")}</span>
-        </p>
-        <ul className="receipt-lines">
-          {lines.map(([label, value]) => (
-            <li key={label}>
-              <span>{label}</span>
-              <span className="receipt-leader" aria-hidden="true" />
-              <span>{value}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="receipt-total">
-          <span>{t("contact.confirmed.reply")}</span>
-          <span className="receipt-leader" aria-hidden="true" />
-          <span>{t("contact.confirmed.replyValue")}</span>
-        </p>
-      </div>
-      <button type="button" onClick={onAgain} className="btn-secondary mt-8">
-        {t("contact.confirmed.again")}
-      </button>
-    </div>
-  );
-};
+// Shown in place of the form once the message is sent
+const Confirmation = ({ sent, t, onAgain }) => (
+  <div className="card p-6 md:p-8" role="status" aria-labelledby="contact-sent">
+    <span className="grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+      <FiCheck size={20} />
+    </span>
+    <h3 id="contact-sent" className="mt-5 text-[1.6rem] tracking-[-0.03em]">
+      {t("contact.confirmed.heading")}
+    </h3>
+    <p className="mt-2 max-w-[30rem] leading-relaxed text-muted">
+      {t("contact.confirmed.body").replace("{name}", sent.name.trim()).replace("{email}", sent.email.trim())}
+    </p>
+    <button type="button" onClick={onAgain} className="btn-secondary mt-8">
+      {t("contact.confirmed.again")}
+    </button>
+  </div>
+);
 
 const Contact = () => {
   const { formData, formErrors, isLoading, notification, handleChange, handleSubmit, setNotification, sent, reset } =
@@ -132,55 +111,10 @@ const Contact = () => {
   const { t } = useLanguage();
   const { open: openResume } = useResumeModal();
 
-  // The form as a three-step checkout. The stepper is also navigation: any step
-  // can be opened directly, and only the details (step 3) are required.
-  const [step, setStep] = useState(0);
-  const [dir, setDir] = useState(1);
-  const moved = useRef(false);
-  const focusedStep = useRef(0);
-  const go = (next) => {
-    setDir(next > step ? 1 : -1);
-    setStep(next);
-    moved.current = true;
-  };
-  // Focus follows the visitor to the new step's heading, once it has mounted (the
-  // old step leaves first), once per step so typing is never interrupted, and
-  // never on the first render
-  const legendRef = (el) => {
-    if (!el || !moved.current || focusedStep.current === step) return;
-    focusedStep.current = step;
-    el.focus({ preventScroll: true });
-  };
-
   const onSubmit = async (e) => {
-    if (step < 2) {
-      e.preventDefault();
-      return go(step + 1);
-    }
     const errors = await handleSubmit(e);
     // Land on the first field with an error
     if (errors) document.getElementById(`contact-${["name", "email", "message"].find((f) => errors[f])}`)?.focus();
-  };
-  const again = () => {
-    reset();
-    setStep(0);
-    moved.current = false;
-    focusedStep.current = 0;
-  };
-
-  const steps = t("contact.steps");
-  const value = (v) => v || <span className="text-muted">{t("contact.notSet")}</span>;
-  const summary = [
-    ["need", formData.need.join(", ")],
-    ["timeline", formData.timeline],
-    ["budget", formData.budget],
-    ["name", formData.name.trim()],
-    ["email", formData.email.trim()],
-  ];
-  const slide = {
-    initial: (d) => ({ opacity: 0, x: 24 * d }),
-    animate: { opacity: 1, x: 0 },
-    exit: (d) => ({ opacity: 0, x: -24 * d }),
   };
 
   // Called as a function (not <Field/>) so inputs keep focus between renders
@@ -197,6 +131,18 @@ const Contact = () => {
       )}
     </div>
   );
+  const input = (name, props) => (
+    <input
+      id={`contact-${name}`}
+      name={name}
+      value={formData[name]}
+      onChange={handleChange}
+      aria-invalid={!!formErrors[name]}
+      aria-describedby={formErrors[name] ? `contact-${name}-error` : undefined}
+      className={inputClass(formErrors[name])}
+      {...props}
+    />
+  );
 
   const rowBase = "group flex min-h-[56px] items-center gap-4 py-3 text-fg transition-colors duration-fast hover:text-accent";
   const rowClass = `${rowBase} border-b border-line`;
@@ -204,7 +150,7 @@ const Contact = () => {
   return (
     <section id="contact" aria-labelledby="contact-title" className="section relative isolate overflow-x-clip">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(ellipse_50%_60%_at_20%_0%,rgb(var(--accent)/0.08),transparent)]" aria-hidden="true" />
-      <div className="page grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] xl:gap-16">
+      <div className="page grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
           <SectionHeader id="contact-title" title={t("contact.title")} intro={t("contact.subtitle")} />
 
@@ -238,217 +184,66 @@ const Contact = () => {
           </ul>
         </div>
 
+        {/* Lines up with the intro, not the title: the form starts where reading starts */}
         <Reveal delay={0.1} className="lg:mt-[4.5rem]">
           {sent ? (
-            <Confirmation sent={sent} t={t} onAgain={again} />
+            <Confirmation sent={sent} t={t} onAgain={reset} />
           ) : (
-            <form onSubmit={onSubmit} noValidate className="card p-6 md:p-10">
-              {/* Checkout progress: three steps, the bar fills as they're reached */}
-              <ol className="grid grid-cols-3 gap-3">
-                {steps.map((label, i) => (
-                  <li key={label}>
-                    <button
-                      type="button"
-                      onClick={() => go(i)}
-                      aria-current={step === i ? "step" : undefined}
-                      className={`w-full text-left text-[0.85rem] leading-snug transition-colors duration-fast ${
-                        step === i ? "text-fg" : "text-muted hover:text-fg"
-                      }`}
-                    >
-                      <span className="block font-mono text-[0.72rem] text-muted">{String(i + 1).padStart(2, "0")}</span>
-                      {label}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <div className="relative mt-3 h-px bg-line" aria-hidden="true">
-                <m.div
-                  className="absolute inset-0 origin-left bg-accent"
-                  initial={false}
-                  animate={{ scaleX: (step + 1) / 3 }}
-                  transition={{ duration: DUR.base, ease: EASE }}
-                />
-              </div>
-              <p className="sr-only" aria-live="polite">
-                {t("contact.stepOf").replace("{n}", step + 1)}
-              </p>
-
-              <div className="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_12rem]">
-                <div className="min-w-0 overflow-hidden">
-                  <AnimatePresence mode="wait" initial={false} custom={dir}>
-                    <m.fieldset
-                      key={step}
-                      custom={dir}
-                      variants={slide}
-                      initial="initial"
-                      animate="animate"
-                      exit="exit"
-                      transition={{ duration: DUR.fast * 1.6, ease: EASE }}
-                      className="min-w-0"
-                    >
-                      <legend ref={legendRef} tabIndex={-1} className="text-[1.25rem] tracking-[-0.02em] outline-none">
-                        {[t("contact.needLegend"), t("contact.planLegend"), t("contact.detailsLegend")][step]}
-                      </legend>
-
-                      {step === 0 && (
-                        <>
-                          <p className="mt-2 text-[0.9rem] text-muted">{t("contact.needHint")}</p>
-                          <div className="mt-5 flex flex-wrap gap-2.5">
-                            {t("contact.needs").map((need) => (
-                              <Choice
-                                key={need}
-                                type="checkbox"
-                                name="need"
-                                value={need}
-                                checked={formData.need.includes(need)}
-                                onChange={handleChange}
-                              />
-                            ))}
-                          </div>
-                        </>
-                      )}
-
-                      {step === 1 && (
-                        <>
-                          <p className="mt-2 text-[0.9rem] text-muted">{t("contact.optional")}</p>
-                          {[
-                            ["timeline", t("contact.timelineLabel"), t("contact.timelines")],
-                            ["budget", t("contact.budgetLabel"), t("contact.budgets")],
-                          ].map(([name, label, options]) => (
-                            <div key={name} role="radiogroup" aria-labelledby={`contact-${name}-label`} className="mt-6">
-                              <p id={`contact-${name}-label`} className="mb-3 text-[0.9rem] text-muted">
-                                {label}
-                              </p>
-                              <div className="flex flex-wrap gap-2.5">
-                                {options.map((option) => (
-                                  <Choice
-                                    key={option}
-                                    type="radio"
-                                    name={name}
-                                    value={option}
-                                    checked={formData[name] === option}
-                                    onChange={handleChange}
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                        </>
-                      )}
-
-                      {step === 2 && (
-                        <div className="mt-6 flex flex-col gap-6">
-                          {Field({
-                            id: "contact-name",
-                            name: "name",
-                            label: t("contact.nameLabel"),
-                            children: (
-                              <input
-                                id="contact-name"
-                                type="text"
-                                name="name"
-                                autoComplete="name"
-                                value={formData.name}
-                                onChange={handleChange}
-                                aria-invalid={!!formErrors.name}
-                                aria-describedby={formErrors.name ? "contact-name-error" : undefined}
-                                className={inputClass(formErrors.name)}
-                              />
-                            ),
-                          })}
-                          {Field({
-                            id: "contact-email",
-                            name: "email",
-                            label: t("contact.emailLabel"),
-                            children: (
-                              <input
-                                id="contact-email"
-                                type="email"
-                                name="email"
-                                autoComplete="email"
-                                inputMode="email"
-                                placeholder="name@company.com"
-                                value={formData.email}
-                                onChange={handleChange}
-                                aria-invalid={!!formErrors.email}
-                                aria-describedby={formErrors.email ? "contact-email-error" : undefined}
-                                className={inputClass(formErrors.email)}
-                              />
-                            ),
-                          })}
-                          {Field({
-                            id: "contact-message",
-                            name: "message",
-                            label: t("contact.messageLabel"),
-                            children: (
-                              <textarea
-                                id="contact-message"
-                                name="message"
-                                rows="5"
-                                value={formData.message}
-                                onChange={handleChange}
-                                aria-invalid={!!formErrors.message}
-                                aria-describedby={formErrors.message ? "contact-message-error" : undefined}
-                                className={`min-h-[8rem] resize-y ${inputClass(formErrors.message)}`}
-                              />
-                            ),
-                          })}
-                        </div>
-                      )}
-                    </m.fieldset>
-                  </AnimatePresence>
+            // One step, every field in sight: the topic chips are optional and go at
+            // the top of the email (useContactForm)
+            <form onSubmit={onSubmit} noValidate className="card p-6 md:p-8">
+              <fieldset>
+                <legend className="text-[0.9rem] text-muted">
+                  {t("contact.topicLegend")} <span className="text-muted/70">{t("contact.optionalTag")}</span>
+                </legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {t("contact.needs").map((need) => (
+                    <Choice key={need} type="checkbox" name="need" value={need} checked={formData.need.includes(need)} onChange={handleChange} />
+                  ))}
                 </div>
+              </fieldset>
 
-                {/* The order summary mirrors the choices as they're made */}
-                <aside aria-labelledby="contact-summary" className="border-t border-line pt-6 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
-                  <h3 id="contact-summary" className="text-[0.9rem] text-muted">
-                    {t("contact.summary")}
-                  </h3>
-                  <dl className="mt-3 space-y-2.5 font-mono text-[0.78rem] leading-[1.5]">
-                    {summary.map(([key, v]) => (
-                      <div key={key} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2 xl:grid-cols-1 xl:gap-0.5">
-                        <dt className="text-muted">{t(`contact.summaryLabels.${key}`)}</dt>
-                        <dd className="break-words text-fg/90">{value(v)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </aside>
+              <div className="mt-8 grid gap-6 sm:grid-cols-2">
+                {Field({ id: "contact-name", name: "name", label: t("contact.nameLabel"), children: input("name", { type: "text", autoComplete: "name" }) })}
+                {Field({
+                  id: "contact-email",
+                  name: "email",
+                  label: t("contact.emailLabel"),
+                  children: input("email", { type: "email", autoComplete: "email", inputMode: "email", placeholder: "name@company.com" }),
+                })}
+              </div>
+              <div className="mt-6">
+                {Field({
+                  id: "contact-message",
+                  name: "message",
+                  label: t("contact.messageLabel"),
+                  children: (
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      rows="5"
+                      placeholder={t("contact.messagePlaceholder")}
+                      value={formData.message}
+                      onChange={handleChange}
+                      aria-invalid={!!formErrors.message}
+                      aria-describedby={formErrors.message ? "contact-message-error" : undefined}
+                      className={`min-h-[8rem] resize-y ${inputClass(formErrors.message)}`}
+                    />
+                  ),
+                })}
               </div>
 
-              <div className="mt-10 flex flex-wrap items-center gap-3">
-                {step > 0 && (
-                  <button type="button" onClick={() => go(step - 1)} className="btn-secondary">
-                    <FiArrowLeft aria-hidden="true" />
-                    {t("contact.back")}
+              <div className="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-[0.9rem] text-muted">{t("contact.replyNote")}</p>
+                <Magnetic>
+                  <button type="submit" disabled={isLoading} className="btn-primary group disabled:cursor-not-allowed disabled:opacity-60">
+                    <RollText>{isLoading ? t("contact.sending") : t("contact.cta")}</RollText>
                   </button>
-                )}
-                {step < 2 ? (
-                  <>
-                    <button type="submit" className="btn-primary group">
-                      <RollText>{t("contact.next")}</RollText>
-                    </button>
-                    {step === 1 && (
-                      <button type="button" onClick={() => go(2)} className="text-link px-2 text-[0.95rem]">
-                        {t("contact.skip")}
-                      </button>
-                    )}
-                  </>
-                ) : (
-                  <Magnetic>
-                    <button type="submit" disabled={isLoading} className="btn-primary group disabled:cursor-not-allowed disabled:opacity-60">
-                      <RollText>{isLoading ? t("contact.sending") : t("contact.cta")}</RollText>
-                    </button>
-                  </Magnetic>
-                )}
+                </Magnetic>
               </div>
             </form>
           )}
         </Reveal>
-      </div>
-
-      {/* ASCII mountains along the bottom of the page */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 flex justify-center overflow-hidden ascii-wrap" aria-hidden="true">
-        <AsciiField />
       </div>
 
       <Notification

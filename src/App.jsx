@@ -57,7 +57,7 @@ function App({ prerendered = false, initialLang, initialPath }) {
       <MotionConfig reducedMotion="user">
         <LanguageProvider initialLang={initialLang} initialPath={initialPath}>
           <ResumeModalProvider>
-            {/* isolate: own stacking context for the footer curtain (index.css) */}
+            {/* isolate: one stacking context for the page, the chat and the dialogs */}
             <div className="isolate">
               <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90] focus:bg-fg focus:text-canvas focus:px-4 focus:py-2 focus:rounded-sm">
                 Skip to content
