@@ -5,7 +5,7 @@ description: Build, serve and visually verify this portfolio (responsiveness + f
 
 # Verifying the portfolio
 
-CRA app, no router — single page with scroll sections (`#home`, `#about`, `#portfolio`, `#skills`, `#experience`, `#contact`), English at `/` and French at `/fr`. The production build is prerendered (`scripts/seo/prerender.js`) and hydrated, so all sections are in the HTML; they still fade in on scroll (`whileInView`), so scroll through the page before full-page screenshots or measuring them.
+CRA app, no router — single page with scroll sections (`#home`, `#about`, `#work`, `#skills`, `#experience`, `#contact`; the old `#portfolio` and `#home` still work and are rewritten on load), English at `/` and French at `/fr`. The production build is prerendered (`scripts/seo/prerender.js`) and hydrated, so all sections are in the HTML; they still fade in on scroll (`whileInView`), so scroll through the page before full-page screenshots or measuring them.
 
 ## Build & serve
 

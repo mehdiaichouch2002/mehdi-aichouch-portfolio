@@ -59,7 +59,7 @@ const Home = () => {
 
           <div className="hero-in mt-8 flex flex-wrap items-center gap-3" style={{ "--d": "380ms" }}>
             <Magnetic>
-              <a href="#portfolio" className="btn-primary group">
+              <a href="#work" className="btn-primary group">
                 <RollText>{t("home.cta")}</RollText>
                 <FiArrowRight className="transition-transform duration-fast ease-out group-hover:translate-x-0.5" aria-hidden="true" />
               </a>

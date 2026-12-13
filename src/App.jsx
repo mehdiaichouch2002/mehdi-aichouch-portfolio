@@ -20,6 +20,8 @@ import { startSmoothScroll } from "./lib/smoothScroll";
 // When the HTML was prerendered (production build), the sections are already in the
 // page, so they render at once to match it; the Suspense boundaries below then let
 // React hydrate them one by one, after the hero, instead of in one long task.
+const HASH_ALIASES = { portfolio: "work", home: "" };
+
 const useBelowFold = (prerendered) => {
   const [ready, setReady] = useState(prerendered);
 
@@ -27,11 +29,16 @@ const useBelowFold = (prerendered) => {
     startTransition(() => setReady(true));
   }, []);
 
-  // A deep link like /#contact points at a section that didn't exist on first paint
+  // A deep link like /#contact points at a section that didn't exist on first paint.
+  // Old addresses still land: #portfolio is now #work, and #home is the page itself.
   useEffect(() => {
-    if (ready && window.location.hash) {
-      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    if (!ready || !window.location.hash) return;
+    let id = window.location.hash.slice(1);
+    if (id in HASH_ALIASES) {
+      id = HASH_ALIASES[id];
+      window.history.replaceState(null, "", window.location.pathname + (id ? `#${id}` : ""));
     }
+    if (id) document.getElementById(id)?.scrollIntoView();
   }, [ready]);
 
   return ready;

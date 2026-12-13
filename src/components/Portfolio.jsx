@@ -86,7 +86,7 @@ const Portfolio = () => {
   }, []);
 
   return (
-    <section id="portfolio" aria-labelledby="work-title" className="section">
+    <section id="work" aria-labelledby="work-title" className="section">
       <div className="page">
         <SectionHeader id="work-title" title={t("portfolio.title")} intro={t("portfolio.description")} />
 

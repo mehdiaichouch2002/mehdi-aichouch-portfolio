@@ -332,7 +332,7 @@ for (const { lang, slug } of PAGES) {
   check(meta.title.length <= 60, `${where}: title is ${meta.title.length} characters (max 60)`);
   check(meta.description.length <= 160, `${where}: description is ${meta.description.length} characters (max 160)`);
   // Every section made it into the HTML
-  for (const id of ["home", "about", "portfolio", "skills", "experience", "contact"]) {
+  for (const id of ["home", "about", "work", "skills", "experience", "contact"]) {
     check(html.includes(`<section id="${id}"`), `${where}: section #${id} is missing from the HTML`);
   }
   check(html.replace(/&#x27;/g, "'").includes(esc(t.experience[0].points[0]).slice(0, 40)), `${where}: experience text is missing from the HTML`);

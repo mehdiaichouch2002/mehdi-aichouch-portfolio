@@ -10,6 +10,11 @@
       "headers": { "Location": "https://www.mehdiaichouch.com/$1" }
     },
     { "src": "/(fr|work/[a-z0-9-]+|fr/work/[a-z0-9-]+)/", "status": 308, "headers": { "Location": "/$1" } },
+    { "src": "/index\\.html", "status": 308, "headers": { "Location": "/" } },
+    { "src": "/fr/index\\.html", "status": 308, "headers": { "Location": "/fr" } },
+    { "src": "/en/?", "status": 308, "headers": { "Location": "/" } },
+    { "src": "/work/?", "status": 308, "headers": { "Location": "/#work" } },
+    { "src": "/fr/work/?", "status": 308, "headers": { "Location": "/fr#work" } },
     {
       "src": "/(static|fonts)/(.*)",
       "headers": { "Cache-Control": "public, max-age=31536000, immutable" },

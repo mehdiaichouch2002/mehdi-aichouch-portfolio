@@ -100,7 +100,7 @@ const useEvidence = () => {
       ...own.filter((p) => !p.store),
     ].map((ref) =>
       "title" in ref
-        ? { key: `p${ref.id}`, name: ref.title, href: ref.slug ? caseStudyPath(lang, ref.slug) : "#portfolio", slug: ref.slug }
+        ? { key: `p${ref.id}`, name: ref.title, href: ref.slug ? caseStudyPath(lang, ref.slug) : "#work", slug: ref.slug }
         : { key: `e${ref.id}`, name: ref.short, href: "#experience" }
     );
     return refs;

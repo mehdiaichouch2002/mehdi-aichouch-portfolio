@@ -2,10 +2,11 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { cancelFrame, frame, m } from "motion/react";
 import navLinks from "../data/navLinks";
-import { langPath } from "../data/site";
+import { langFromPath, langPath } from "../data/site";
 import useScrolled from "../hooks/useScrolled";
 import { useLanguage } from "../context/LanguageContext";
 import ScrollProgress from "./common/ScrollProgress";
+import { scrollToTarget } from "../lib/smoothScroll";
 import NavWave from "./NavWave";
 import { DUR, EASE } from "../lib/motion";
 
@@ -17,12 +18,19 @@ const ENDONYM = { en: "English", fr: "Français" };
 // "home" is reached through the wordmark
 const sectionLinks = navLinks.filter(({ link }) => link !== "home");
 
-const Wordmark = ({ onClick }) => (
-  <a
-    href="#home"
-    onClick={onClick}
-    className="select-none text-[1rem] font-semibold tracking-[-0.02em] text-fg"
-  >
+// The top of the page is the language's home page (/ or /fr), never "#home": a plain
+// click scrolls up and clears any #section from the address bar
+const goHome = (e, lang) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  const home = langPath(lang);
+  if (window.location.pathname + window.location.hash !== home) window.history.pushState(null, "", home);
+  scrollToTarget(0);
+};
+const sectionHref = (link, lang) => (link === "home" ? langPath(lang) : `#${link}`);
+
+const Wordmark = ({ lang }) => (
+  <a href={langPath(lang)} onClick={(e) => goHome(e, lang)} className="select-none text-[1rem] font-semibold tracking-[-0.02em] text-fg">
     Mehdi Aichouch
   </a>
 );
@@ -115,6 +123,7 @@ const useActiveSection = () => {
     // read phase of Motion's frame loop, so it never forces a style/layout pass.
     let tops = null;
     let height = 0;
+    let last = "home";
     const measure = () => {
       tops = navLinks.map(({ link }) => [link, document.getElementById(link)?.offsetTop ?? Infinity]);
       height = document.documentElement.scrollHeight;
@@ -128,6 +137,15 @@ const useActiveSection = () => {
       let current = "home";
       for (const [link, top] of tops) if (top - NAV_HEIGHT - 120 <= scrollY) current = link;
       setActive(current); // React skips the render when the value is unchanged
+      // Scrolled back up to the top from a section: the leftover #section in the
+      // address bar no longer says where the visitor is, so drop it. Only on a return
+      // to the top (a click on a section link starts from the top too), and only on
+      // the home pages, never a case study's URL.
+      const path = window.location.pathname;
+      if (current === "home" && last !== "home" && window.location.hash && langPath(langFromPath(path)) === path) {
+        window.history.replaceState(null, "", path);
+      }
+      last = current;
     };
     const onScroll = () => frame.read(update);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -154,7 +172,7 @@ const NavBar = () => {
   const activeSection = useActiveSection();
   const scrolled = useScrolled(20);
   const linksRef = useRef(null);
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const closeNav = useCallback(() => setNav(false), []);
 
@@ -183,7 +201,7 @@ const NavBar = () => {
       >
         <ScrollProgress />
         <div className="page flex h-full items-center justify-between">
-          <Wordmark />
+          <Wordmark lang={lang} />
 
           <div className="hidden items-center gap-6 lg:flex">
             <ul ref={linksRef} className="flex items-center gap-1">
@@ -254,8 +272,11 @@ const NavBar = () => {
               style={{ transitionDelay: nav ? `${120 + i * 45}ms` : "0ms" }}
             >
               <a
-                href={`#${link}`}
-                onClick={closeNav}
+                href={sectionHref(link, lang)}
+                onClick={(e) => {
+                  closeNav();
+                  if (link === "home") goHome(e, lang);
+                }}
                 tabIndex={nav ? 0 : -1}
                 className={`flex items-baseline rounded-sm px-3 py-3 text-xl font-semibold tracking-[-0.02em] ${
                   activeSection === link ? "text-fg" : "text-muted hover:text-fg"

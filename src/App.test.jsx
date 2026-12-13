@@ -296,7 +296,7 @@ describe("Chat reply language", () => {
 describe("Client store receipts", () => {
   test("list what was delivered, with the users total shared by the three stores", () => {
     render(<App />);
-    const work = document.getElementById("portfolio");
+    const work = document.getElementById("work");
     expect(within(work).getAllByText("Entra ID single sign-on").length).toBeGreaterThan(0);
     expect(within(work).getAllByText("Apple Pay on Adyen").length).toBeGreaterThan(0);
     expect(within(work).getAllByText("Monthly users, all 3 stores").length).toBeGreaterThan(0);
@@ -434,7 +434,7 @@ describe("Lunéa Home", () => {
     const hero = document.getElementById("home");
     expect(within(hero).getByRole("link", { name: /Lunéa Home/ })).toHaveAttribute("href", "https://luneahome.ma");
 
-    const work = document.getElementById("portfolio");
+    const work = document.getElementById("work");
     const card = within(work).getByRole("heading", { level: 4, name: "Lunéa Home" }).closest("article");
     expect(within(card).getByRole("link", { name: /case study\s*: Lunéa Home/i })).toHaveAttribute("href", "/work/lunea-home");
     // Its receipt has its own total, not the shared figure of the three Magento stores
@@ -480,5 +480,32 @@ describe("Chat quota per visitor", () => {
     expect(await within(dialog).findByText(/all the questions i can answer for you today/i)).toBeInTheDocument();
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+});
+
+describe("URLs", () => {
+  test("the name links to the home page, never #home, and sections use #work", () => {
+    render(<App />);
+    expect(screen.getAllByRole("link", { name: "Mehdi Aichouch" })[0]).toHaveAttribute("href", "/");
+    const nav = screen.getAllByRole("navigation")[0];
+    expect(within(nav).getAllByRole("link", { name: /^work$/i })[0]).toHaveAttribute("href", "#work");
+    expect(document.getElementById("work")).toBeInTheDocument();
+    expect(document.querySelector('a[href="#home"], a[href="#portfolio"]')).toBeNull();
+  });
+
+  test("the French name links to /fr", () => {
+    window.history.replaceState(null, "", "/fr");
+    render(<App />);
+    expect(screen.getAllByRole("link", { name: "Mehdi Aichouch" })[0]).toHaveAttribute("href", "/fr");
+  });
+
+  test("old #portfolio and #home addresses are rewritten", async () => {
+    window.history.replaceState(null, "", "/#portfolio");
+    const { unmount } = render(<App />);
+    await waitFor(() => expect(window.location.hash).toBe("#work"));
+    unmount();
+    window.history.replaceState(null, "", "/fr#home");
+    render(<App />);
+    await waitFor(() => expect(window.location.href).toMatch(/\/fr$/));
   });
 });

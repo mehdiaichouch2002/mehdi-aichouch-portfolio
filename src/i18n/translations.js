@@ -14,7 +14,7 @@ const translations = {
     nav: {
       home: "Home",
       about: "About",
-      portfolio: "Work",
+      work: "Work",
       skills: "Skills",
       experience: "Experience",
       contact: "Contact",
@@ -504,7 +504,7 @@ const translations = {
     nav: {
       home: "Accueil",
       about: "À propos",
-      portfolio: "Projets",
+      work: "Projets",
       skills: "Compétences",
       experience: "Parcours",
       contact: "Contact",
