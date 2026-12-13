@@ -305,6 +305,67 @@
   .halftone:hover img { filter: none; }
 }
 
+/* Delivery receipt on client cards (components/work/Receipt.jsx): thermal paper
+   from the tokens, a torn bottom edge (mask), dashed tear lines and the total
+   in the accent. Fine pointers: it feeds down out of the cover's top edge on
+   hover or focus, in four steps like a receipt printer (top-right, clear of the
+   integrations panel drawn into the Carhartt cover). Touch: it sits in the card
+   body. One of the two copies is always display:none. */
+.receipt {
+  padding: 14px 16px 16px;
+  background: rgb(var(--surface-2));
+  font: 400 12px/1.55 "Geist Mono", ui-monospace, monospace;
+  color: rgb(var(--text) / 0.86);
+  -webkit-mask: radial-gradient(circle at 50% 100%, transparent 3.5px, #000 4px) bottom / 12px 100% repeat-x;
+  mask: radial-gradient(circle at 50% 100%, transparent 3.5px, #000 4px) bottom / 12px 100% repeat-x;
+}
+.receipt-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  color: rgb(var(--muted));
+}
+.receipt-lines {
+  padding: 8px 0;
+  border-block: 1px dashed rgb(var(--border-strong));
+}
+.receipt-lines li,
+.receipt-total {
+  display: flex;
+  align-items: baseline;
+}
+/* Quantities and the total never wrap; the labels do */
+.receipt-lines li > :last-child,
+.receipt-total > :last-child { white-space: nowrap; }
+.receipt-leader {
+  flex: 1;
+  min-width: 12px;
+  margin: 0 6px;
+  border-bottom: 1px dotted rgb(var(--muted) / 0.45);
+}
+.receipt-total {
+  padding-top: 8px;
+  color: rgb(var(--accent));
+}
+.receipt-inline { margin-top: 20px; }
+.receipt-overlay { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .receipt-inline { display: none; }
+  .receipt-overlay {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 20px;
+    width: min(21rem, calc(100% - 40px));
+    filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
+    transform: translateY(calc(-100% - 24px));
+    transition: transform var(--dur-base) steps(4, end);
+  }
+  .group:hover .receipt-overlay,
+  .group:focus-within .receipt-overlay { transform: translateY(0); }
+}
+
 /* ASCII landscape (components/common/AsciiField.jsx) */
 .ascii-field {
   margin: 0;

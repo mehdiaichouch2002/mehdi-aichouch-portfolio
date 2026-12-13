@@ -130,6 +130,7 @@ const projects = [
     hosted: true,
     category: "commercial",
     descriptionKey: "carhartt",
+    receiptKey: "carhartt",
     tech: ["Magento 2.4", "PHP 8", "REST API", "Entra ID SSO", "Amplience"],
   },
   {
@@ -140,6 +141,7 @@ const projects = [
     hosted: true,
     category: "commercial",
     descriptionKey: "anita",
+    receiptKey: "anita",
     tech: ["Magento 2.4", "PHP 8"],
   },
   {
@@ -150,6 +152,7 @@ const projects = [
     hosted: true,
     category: "commercial",
     descriptionKey: "edwin",
+    receiptKey: "edwin",
     tech: ["Magento 2.4", "PHP 8", "Adyen"],
   },
   {

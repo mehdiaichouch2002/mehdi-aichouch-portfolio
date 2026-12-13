@@ -240,3 +240,13 @@ describe("Chat reply language", () => {
     expect(replyLanguage("Quelles sont ses compétences backend ?")).toMatch(/same language/);
   });
 });
+
+describe("Client store receipts", () => {
+  test("list what was delivered, with the users total shared by the three stores", () => {
+    render(<App />);
+    const work = document.getElementById("portfolio");
+    expect(within(work).getAllByText("Entra ID single sign-on").length).toBeGreaterThan(0);
+    expect(within(work).getAllByText("Apple Pay on Adyen").length).toBeGreaterThan(0);
+    expect(within(work).getAllByText("Monthly users, all 3 stores").length).toBeGreaterThan(0);
+  });
+});

@@ -61,6 +61,33 @@ const translations = {
       live: "Live",
       role: "My role",
       clientRole: "Magento 2 developer (full-stack) at Cartware / Morocommerce",
+      // Delivery receipts on the client cards (work/Receipt.jsx). Per-store lines only
+      // where the resume or the store's description says so; the users figure covers
+      // the three stores together.
+      receipt: {
+        title: "Delivery receipt",
+        period: "2024–2026",
+        totalLabel: "Monthly users, all 3 stores",
+        totalValue: "50,000+",
+      },
+      receipts: {
+        carhartt: [
+          ["REST API layer, DAM / Amplience", "×1"],
+          ["Entra ID single sign-on", "×1"],
+          ["B2B tiered pricing", "✓"],
+          ["Catalogue permissions", "✓"],
+          ["Inventory sync over REST", "✓"],
+        ],
+        anita: [
+          ["Backend modules", "✓"],
+          ["Storefront features", "✓"],
+          ["Maintenance, end to end", "✓"],
+        ],
+        edwin: [
+          ["Features, end to end", "✓"],
+          ["Apple Pay on Adyen", "×1"],
+        ],
+      },
       opensNewTab: "opens in a new tab",
       otherTitle: "Freelance, open-source and personal projects",
       otherDescription: "Client sites, Magento modules, web apps and tools, most with the source code on GitHub.",
@@ -308,6 +335,30 @@ const translations = {
       live: "En ligne",
       role: "Mon rôle",
       clientRole: "Développeur Magento 2 (full-stack) chez Cartware / Morocommerce",
+      receipt: {
+        title: "Bon de livraison",
+        period: "2024–2026",
+        totalLabel: "Utilisateurs mensuels, 3 boutiques",
+        totalValue: "50\u00A0000+",
+      },
+      receipts: {
+        carhartt: [
+          ["Couche API REST, DAM / Amplience", "×1"],
+          ["SSO Entra ID", "×1"],
+          ["Prix B2B par paliers", "✓"],
+          ["Droits sur le catalogue", "✓"],
+          ["Synchro des stocks via REST", "✓"],
+        ],
+        anita: [
+          ["Modules backend", "✓"],
+          ["Fonctionnalités de la vitrine", "✓"],
+          ["Maintenance, de bout en bout", "✓"],
+        ],
+        edwin: [
+          ["Fonctionnalités, de bout en bout", "✓"],
+          ["Apple Pay sur Adyen", "×1"],
+        ],
+      },
       opensNewTab: "s'ouvre dans un nouvel onglet",
       otherTitle: "Projets freelance, open source et personnels",
       otherDescription: "Sites clients, modules Magento, applications web et outils, pour la plupart avec le code source sur GitHub.",

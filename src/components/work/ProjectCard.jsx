@@ -3,6 +3,7 @@ import { m, useScroll, useTransform } from "motion/react";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { useLanguage } from "../../context/LanguageContext";
 import usePointerCard from "../../hooks/usePointerCard";
+import Receipt from "./Receipt";
 import { DUR, EASE, fadeUp } from "../../lib/motion";
 
 export const hostname = (url) => new URL(url).hostname.replace(/^www\./, "");
@@ -26,7 +27,9 @@ const inView = { once: true, margin: "0px 0px -12% 0px" };
 // Image entrance: a curtain lifts off while the picture settles from a slight zoom.
 // Client cards also drift a little with the scroll (parallax); the extra scale gives
 // the drift room so no edge ever shows. Transform only.
-// srcTall: a taller cover for the featured card, whose box is roughly square from lg up
+// srcTall: a taller cover for the featured card, whose box is roughly square from lg up.
+// Client stores (parallax) stay in full colour: their brand photography is the proof;
+// the other covers get the halftone screen.
 const MediaImage = ({ src, srcTall, alt, parallax }) => {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -36,7 +39,7 @@ const MediaImage = ({ src, srcTall, alt, parallax }) => {
   return (
     <div ref={ref} className="h-full w-full">
       <m.div
-        className="halftone h-full w-full"
+        className={`${parallax ? "" : "halftone "}h-full w-full`}
         style={{ y }}
         initial={{ scale: rest + 0.14 }}
         whileInView={{ scale: rest }}
@@ -103,6 +106,7 @@ const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, cl
         className={`relative overflow-hidden border-b border-line bg-surface-2 ${featured ? "aspect-[1200/630] lg:aspect-auto lg:flex-1" : "aspect-[1200/630]"}`}
       >
         <MediaImage src={project.src} srcTall={featured ? project.srcTall : undefined} alt={coverAlt(project, t)} parallax={isClient} />
+        {project.receiptKey && <Receipt receiptKey={project.receiptKey} variant="overlay" />}
       </m.div>
 
       <div className={`flex flex-col ${featured ? "p-6 md:p-8" : "p-5 md:p-6"}`}>
@@ -138,6 +142,7 @@ const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, cl
         <p className={`mt-3 leading-[1.6] text-muted ${featured ? "max-w-[36rem]" : "line-clamp-3 text-[0.95rem]"}`}>
           {t(`portfolio.projects.${project.descriptionKey}`)}
         </p>
+        {project.receiptKey && <Receipt receiptKey={project.receiptKey} variant="inline" />}
         <TechList tech={project.tech} className="mt-5" />
 
         <button
