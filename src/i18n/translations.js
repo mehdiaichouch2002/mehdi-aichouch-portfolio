@@ -235,6 +235,8 @@ const translations = {
     skills: {
       title: "Skills",
       description: "The stack behind those stores, from the database to the browser.",
+      usedIn: "Used in:",
+      more: "+{count} more",
       groups: {
         ecommerce: "E-commerce",
         backend: "Backend",
@@ -306,15 +308,22 @@ const translations = {
     },
     experience: [
       {
+        id: "freelance",
+        short: "Freelance work",
         org: "Self-employed, remote",
         role: "Full-stack developer (freelance)",
         date: "Aug 2026 – Present",
-        note: "Client projects through agencies.",
+        note: "Client projects for businesses in Morocco, some through agencies.",
         points: [
           "Through the J2HB agency, built the online store of Mercato TNG, a Moroccan home-appliance retailer, on Laravel 12 / Bagisto, PHP 8.3, MySQL and Redis: 4 languages (French, Arabic RTL, English, Spanish), stock management, cash on delivery and PayPal, the old site's full catalogue migrated, Docker setup, Pest and Playwright tests.",
+          "Built the Shopify store of a Moroccan furniture brand on the Horizon theme with custom Liquid sections: visitors send their selection to an advisor on WhatsApp, in French, Arabic (RTL) and English, with Search & Discovery filters, 0 Theme Check errors and a Lighthouse accessibility score of 100. Ready for launch, not public yet.",
+          "Building the catalogue site of a Moroccan wall and floor surfaces brand with Astro, Tailwind CSS and the Keystatic CMS, so the client edits products and articles without code: French and English, quotes requested on WhatsApp. In progress.",
+          "Built the websites of a real estate agency and a car rental company in Meknès (Next.js 16, TypeScript, French and Arabic RTL): search by criteria and contact through pre-written WhatsApp messages.",
         ],
       },
       {
+        id: "morocommerce",
+        short: "Morocommerce",
         org: "Cartware / Morocommerce, Fès",
         role: "Magento 2 developer (full-stack)",
         date: "Jan 2024 – Jul 2026",
@@ -330,6 +339,8 @@ const translations = {
         ],
       },
       {
+        id: "laravel-internship",
+        short: "Laravel internship",
         org: "Cartware / Morocommerce, Fès",
         role: "Laravel developer (internship)",
         date: "Aug – Dec 2023",
@@ -340,6 +351,8 @@ const translations = {
         ],
       },
       {
+        id: "university-internship",
+        short: "University internship",
         org: "Sidi Mohamed Ben Abdellah University, Fès",
         role: "Web developer (internship)",
         date: "Mar – Apr 2023",
@@ -350,11 +363,15 @@ const translations = {
     ],
     education: [
       {
+        id: "ensa",
+        short: "ENSA diploma",
         org: "ENSA Fès, Sidi Mohamed Ben Abdellah University",
         degree: "University Diploma (D.U., Bac+3) in Web Development Frameworks & Java EE",
         note: "Highest honours (mention Très Bien). Java EE, Spring Boot, C# / .NET, software architecture.",
       },
       {
+        id: "ofppt",
+        short: "OFPPT diploma",
         org: "OFPPT, Fès",
         degree: "Specialised technician diploma in digital development",
         note: "Full-stack web development: PHP, MySQL, JavaScript, OOP.",
@@ -592,6 +609,8 @@ const translations = {
     skills: {
       title: "Compétences",
       description: "La stack derrière ces boutiques, de la base de données au navigateur.",
+      usedIn: "Utilisé dans\u00A0:",
+      more: "+{count} autres",
       groups: {
         ecommerce: "E-commerce",
         backend: "Backend",
@@ -677,15 +696,22 @@ const translations = {
     },
     experience: [
       {
+        id: "freelance",
+        short: "Missions freelance",
         org: "Indépendant, à distance",
         role: "Développeur full-stack freelance",
         date: "Depuis août 2026",
-        note: "Projets clients via des agences.",
+        note: "Projets clients pour des entreprises au Maroc, dont certains via des agences.",
         points: [
           "Via l'agence J2HB, développement de la boutique en ligne de Mercato TNG, distributeur marocain d'électroménager, sous Laravel 12 / Bagisto, PHP 8.3, MySQL et Redis : 4 langues (français, arabe RTL, anglais, espagnol), gestion des stocks, paiement à la livraison et PayPal, migration complète du catalogue de l'ancien site, environnement Docker, tests Pest et Playwright.",
+          "Développement de la boutique Shopify d'une marque marocaine de mobilier sur le thème Horizon, avec des sections Liquid sur mesure : le visiteur envoie sa sélection à un conseiller sur WhatsApp, en français, arabe (RTL) et anglais, avec les filtres Search & Discovery, 0 erreur Theme Check et un score d'accessibilité Lighthouse de 100. Prête pour le lancement, pas encore publique.",
+          "Développement en cours du site catalogue d'une marque marocaine de revêtements muraux et de sols avec Astro, Tailwind CSS et le CMS Keystatic, pour que le client modifie produits et articles sans code : français et anglais, devis demandés sur WhatsApp.",
+          "Sites d'une agence immobilière et d'un loueur de voitures à Meknès (Next.js 16, TypeScript, français et arabe RTL) : recherche par critères et contact par messages WhatsApp pré-remplis.",
         ],
       },
       {
+        id: "morocommerce",
+        short: "Morocommerce",
         org: "Cartware / Morocommerce, Fès",
         role: "Développeur Magento 2 (full-stack)",
         date: "Janv. 2024 – Juil. 2026",
@@ -701,6 +727,8 @@ const translations = {
         ],
       },
       {
+        id: "laravel-internship",
+        short: "Stage Laravel",
         org: "Cartware / Morocommerce, Fès",
         role: "Développeur Laravel (stage)",
         date: "Août – Déc. 2023",
@@ -711,6 +739,8 @@ const translations = {
         ],
       },
       {
+        id: "university-internship",
+        short: "Stage à l'université",
         org: "Université Sidi Mohamed Ben Abdellah, Fès",
         role: "Développeur web (stage)",
         date: "Mars – Avr. 2023",
@@ -721,11 +751,15 @@ const translations = {
     ],
     education: [
       {
+        id: "ensa",
+        short: "Diplôme ENSA",
         org: "ENSA Fès, Université Sidi Mohamed Ben Abdellah",
         degree: "Diplôme d'Université (D.U.) Bac+3 en Frameworks de développement web & Java EE",
         note: "Mention Très Bien. Java EE, Spring Boot, C# / .NET, architecture logicielle.",
       },
       {
+        id: "ofppt",
+        short: "Diplôme OFPPT",
         org: "OFPPT, Fès",
         degree: "Diplôme de technicien spécialisé en développement digital",
         note: "Développement web full-stack : PHP, MySQL, JavaScript, POO.",

@@ -2,6 +2,7 @@ import { m } from "motion/react";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { useLanguage } from "../../context/LanguageContext";
 import { coverAlt, hostname, OpenControl } from "./ProjectCard";
+import { projectUses } from "../../data/skillUses";
 
 // One row of the project index (everything that isn't a client store): a small
 // cover, the title and a line of description, the stack as plain text, and the
@@ -20,6 +21,7 @@ const ProjectRow = ({ project, onOpen, onHover }) => {
   return (
     <li
       {...hover}
+      data-uses={projectUses(project.id)}
       className="group relative grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-5 gap-y-3 border-t border-line py-5 sm:grid-cols-[9rem_minmax(0,1fr)] md:py-6 lg:col-span-4 lg:grid-cols-subgrid lg:items-center lg:gap-x-8"
     >
       <m.div layoutId={`media-${project.id}`} className="relative aspect-[1200/630] overflow-hidden rounded-sm border border-line bg-surface-2">

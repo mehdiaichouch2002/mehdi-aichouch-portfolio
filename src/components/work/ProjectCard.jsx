@@ -5,6 +5,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import usePointerCard from "../../hooks/usePointerCard";
 import Receipt from "./Receipt";
 import { caseStudyPath } from "../../data/site";
+import { projectUses } from "../../data/skillUses";
 import { DUR, EASE, fadeUp } from "../../lib/motion";
 
 export const hostname = (url) => new URL(url).hostname.replace(/^www\./, "");
@@ -123,6 +124,7 @@ const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, cl
       {...handlers}
       {...hover}
       style={style}
+      data-uses={projectUses(project.id)}
       className={`card spotlight group flex flex-col overflow-hidden transition-colors duration-base ease-out hover:border-line-strong ${className}`}
     >
       <m.div

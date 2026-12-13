@@ -121,7 +121,7 @@ describe("Projects", () => {
     fireEvent.click(showAll);
 
     expect(screen.getByRole("button", { name: /show fewer/i })).toBeInTheDocument();
-    expect(screen.getByText("Portfolio")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 4, name: "Portfolio" })).toBeInTheDocument();
   });
 });
 
@@ -263,5 +263,41 @@ describe("Client store receipts", () => {
     expect(within(work).getAllByText("Entra ID single sign-on").length).toBeGreaterThan(0);
     expect(within(work).getAllByText("Apple Pay on Adyen").length).toBeGreaterThan(0);
     expect(within(work).getAllByText("Monthly users, all 3 stores").length).toBeGreaterThan(0);
+  });
+});
+
+describe("Skills as evidence", () => {
+  test("every tool points at projects or timeline entries that exist", () => {
+    const { SKILL_GROUPS } = require("./components/Skills");
+    const SKILL_USES = require("./data/skillUses").default;
+    const projects = require("./data/projects").default;
+    const translations = require("./i18n/translations").default;
+    for (const lang of ["en", "fr"]) {
+      const entries = [...translations[lang].experience, ...translations[lang].education];
+      for (const skill of Object.values(SKILL_GROUPS).flat()) {
+        const uses = SKILL_USES[skill];
+        expect({ skill, hasEvidence: !!uses && (uses.projects?.length ?? 0) + (uses.entries?.length ?? 0) > 0 }).toEqual({ skill, hasEvidence: true });
+        for (const id of uses.projects ?? []) expect({ skill, project: id, found: projects.some((p) => p.id === id) }).toEqual({ skill, project: id, found: true });
+        for (const id of uses.entries ?? []) expect({ skill, lang, entry: id, found: entries.some((e) => e.id === id && e.short) }).toEqual({ skill, lang, entry: id, found: true });
+      }
+    }
+    // No evidence for a tool that isn't on the page
+    const listed = new Set(Object.values(SKILL_GROUPS).flat());
+    expect(Object.keys(SKILL_USES).filter((skill) => !listed.has(skill))).toEqual([]);
+  });
+
+  test("tapping a tool shows where it was used, with links", () => {
+    render(<App />);
+
+    const tool = screen.getByRole("button", { name: /^shopify/i });
+    expect(tool).toHaveAttribute("aria-pressed", "false");
+    expect(tool).toHaveAccessibleDescription(/used in: freelance work/i);
+    fireEvent.click(tool);
+    expect(tool).toHaveAttribute("aria-pressed", "true");
+
+    const magento = screen.getByRole("button", { name: /^magento 2 \/ adobe commerce/i });
+    const line = document.getElementById(magento.getAttribute("aria-describedby"));
+    expect(within(line).getByRole("link", { name: "B2B Carhartt WIP" })).toHaveAttribute("href", "/work/carhartt-wip-b2b");
+    expect(line).toHaveTextContent(/\+3 more$/);
   });
 });

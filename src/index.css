@@ -366,6 +366,96 @@
   .group:focus-within .receipt-overlay { transform: translateY(0); }
 }
 
+/* Skills as evidence (components/Skills.jsx): each tool shows where it was used.
+   The "Used in" line sits in the row's reserved bottom padding (.skill-row), so
+   it appears without moving anything; the dimming of everything else is generated
+   per tool in Skills.jsx. */
+.skill-tool {
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.skill-count {
+  margin-left: 0.1em;
+  font: 400 0.68rem/1 "Geist Mono", ui-monospace, monospace;
+  color: rgb(var(--muted));
+  top: -0.55em;
+}
+/* Open while tapped or clicked ([data-on]), focused from the keyboard
+   (:focus-visible, not :focus-within, so a second click really closes it), or
+   hovered on a device that hovers (a phone keeps :hover on the last tap) */
+.skill:is([data-on], :has(:focus-visible)) .skill-tool {
+  color: rgb(var(--text));
+}
+.skill:is([data-on], :has(:focus-visible)) .skill-count {
+  color: rgb(var(--accent));
+}
+.skill-uses {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1rem;
+  /* Up to two lines on a phone (the row reserves them), one from md up */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: rgb(var(--muted));
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast);
+}
+.skill-uses a {
+  color: rgb(var(--text) / 0.9);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--border-strong));
+  text-underline-offset: 3px;
+}
+.skill-uses a:hover,
+.skill-uses a:focus-visible {
+  color: rgb(var(--accent));
+  text-decoration-color: rgb(var(--accent));
+}
+@media (min-width: 768px) {
+  .skill-uses {
+    left: 15.5rem; /* the tools column: 13rem + the 2.5rem gap */
+    bottom: 1.1rem;
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+.skill:is([data-on], :has(:focus-visible)) .skill-uses {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .skill:hover .skill-tool {
+    color: rgb(var(--text));
+  }
+  .skill:hover .skill-count {
+    color: rgb(var(--accent));
+  }
+  .skill:hover .skill-uses {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+}
+@media (max-width: 767px) {
+  .skill-row:has(.skill[data-on], .skill :focus-visible) {
+    padding-bottom: 4.75rem;
+  }
+}
+/* Hovering another tool in the row replaces a line opened by a click */
+@media (hover: hover) {
+  .skill-row:has(.skill:hover) .skill:not(:hover) .skill-uses {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
 /* Case study cover, taken apart on scroll (components/work/CaseMedia.jsx). The
    transforms come from the dialog's scroll; sizes are in cqw of the cover. */
 .cx-root {

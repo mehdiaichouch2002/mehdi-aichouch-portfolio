@@ -4,6 +4,7 @@ import { useLanguage } from "../context/LanguageContext";
 import SectionHeader from "./common/SectionHeader";
 import Reveal from "./motion/Reveal";
 import { DUR, EASE } from "../lib/motion";
+import { entryUses } from "../data/skillUses";
 
 const Experience = () => {
   const { t } = useLanguage();
@@ -32,7 +33,7 @@ const Experience = () => {
               aria-hidden="true"
             />
             {experience.map((job) => (
-              <Reveal as="li" key={`${job.org}-${job.role}`} className="relative pb-14 pl-10 last:pb-0 sm:pl-12">
+              <Reveal as="li" key={job.id} data-uses={entryUses(job.id)} className="relative pb-14 pl-10 last:pb-0 sm:pl-12">
                 <span className="absolute left-0 top-[0.4rem] h-[11px] w-[11px] rounded-full border border-line-strong bg-canvas" aria-hidden="true" />
                 {/* Lights up as the accent line reaches it (the line runs at 60% of the viewport) */}
                 <m.span
@@ -64,7 +65,7 @@ const Experience = () => {
               <h3 className="eyebrow">{t("timeline.educationTitle")}</h3>
             </div>
             {education.map((item) => (
-              <Reveal as="article" key={item.degree} className="card p-6">
+              <Reveal as="article" key={item.id} data-uses={entryUses(item.id)} className="card p-6">
                 <h4 className="text-[1.05rem] leading-snug tracking-[-0.01em]">{item.degree}</h4>
                 <p className="mt-1 text-sm text-fg/70">{item.org}</p>
                 <p className="mt-3 text-[0.95rem] leading-[1.6] text-muted">{item.note}</p>
