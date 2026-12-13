@@ -235,11 +235,14 @@ const Contact = () => {
 
               <div className="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-[0.9rem] text-muted">{t("contact.replyNote")}</p>
-                <Magnetic>
-                  <button type="submit" disabled={isLoading} className="btn-primary group disabled:cursor-not-allowed disabled:opacity-60">
-                    <RollText>{isLoading ? t("contact.sending") : t("contact.cta")}</RollText>
-                  </button>
-                </Magnetic>
+                {/* The note gives way, never the button: its label stays on one line */}
+                <div className="shrink-0 self-start sm:self-auto">
+                  <Magnetic>
+                    <button type="submit" disabled={isLoading} className="btn-primary group whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60">
+                      <RollText>{isLoading ? t("contact.sending") : t("contact.cta")}</RollText>
+                    </button>
+                  </Magnetic>
+                </div>
               </div>
             </form>
           )}

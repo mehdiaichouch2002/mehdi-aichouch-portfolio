@@ -350,7 +350,7 @@ const translations = {
       backToTop: "Back to top",
       // {time} is replaced with the current time in Fès (Footer.jsx)
       localTime: "It's {time} in Fès right now.",
-      elsewhere: "Elsewhere",
+      profiles: "My profiles",
     },
     // Command palette (components/chat/CommandPalette.jsx), ⌘K / Ctrl+K
     palette: {
@@ -815,7 +815,7 @@ const translations = {
       optionalTag: "(facultatif)",
       needs: ["Boutique Shopify", "Travail sur Magento", "Application Laravel ou React", "Poste à temps plein", "Autre chose"],
       messagePlaceholder: "Quelques lignes sur la boutique, le poste ou le problème.",
-      replyNote: "Je lis chaque message et j'y réponds moi-même.",
+      replyNote: "Je lis chaque message et j'y réponds moi\u2011même.",
       confirmed: {
         heading: "Message envoyé",
         body: "Merci, {name}. Je vous réponds moi-même à {email}.",
@@ -842,7 +842,7 @@ const translations = {
       closing: "Je construis des boutiques Shopify et Magento depuis Fès, au Maroc, pour des marques en Europe et au Maroc.",
       backToTop: "Haut de page",
       localTime: "Il est {time} à Fès en ce moment.",
-      elsewhere: "Ailleurs",
+      profiles: "Mes profils",
     },
     palette: {
       title: "Chercher sur le site ou demander à l'IA",

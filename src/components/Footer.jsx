@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiArrowUpRight } from "react-icons/fi";
+import { FiFacebook, FiGithub, FiInstagram, FiLinkedin } from "react-icons/fi";
 import { useLanguage } from "../context/LanguageContext";
 import { contactLinks, socialLinks } from "../data/contactLinks";
 import { scrollToTarget } from "../lib/smoothScroll";
@@ -28,6 +28,15 @@ const LocalTime = ({ sentence, className }) => {
   );
 };
 
+// The X mark (Simple Icons, CC0), inline: importing it from react-icons/si added
+// 27 kB to the main bundle
+const XMark = ({ size }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+  </svg>
+);
+const PROFILE_ICONS = { LinkedIn: FiLinkedin, GitHub: FiGithub, X: XMark, Instagram: FiInstagram, Facebook: FiFacebook };
+
 // A quiet close to the page, on the same grid as the sections: what he does and
 // from where, the local time there, his profiles, and the way back up
 const Footer = () => {
@@ -39,35 +48,36 @@ const Footer = () => {
 
   return (
     <footer className="border-t border-line">
-      <div className="page grid gap-12 pb-12 pt-16 md:grid-cols-[minmax(0,1fr)_auto] md:gap-20 md:pt-20">
+      <div className="page flex flex-col gap-10 pb-12 pt-16 md:flex-row md:items-end md:justify-between md:gap-16 md:pt-20">
         <div className="max-w-[36rem]">
           <p className="text-[clamp(1.3rem,2.2vw,1.65rem)] leading-[1.35] tracking-[-0.02em] text-fg">{t("footer.closing")}</p>
           <LocalTime sentence={t("footer.localTime")} className="mt-4 text-muted" />
         </div>
 
-        <nav aria-labelledby="footer-elsewhere">
-          <p id="footer-elsewhere" className="eyebrow">
-            {t("footer.elsewhere")}
-          </p>
-          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 md:flex-col">
-            {[...contactLinks, ...socialLinks].map(({ label, href }) => (
+        {/* Profiles as one quiet row of marks, the way product sites sign off: no
+            heading, no arrows. The name is the accessible label and the tooltip. */}
+        <ul aria-label={t("footer.profiles")} className="-ml-2.5 flex items-center gap-1 md:-mr-2.5 md:ml-0">
+          {[...contactLinks, ...socialLinks].map(({ label, href }) => {
+            const Icon = PROFILE_ICONS[label];
+            return (
               <li key={label}>
                 <a
                   href={href}
                   target="_blank"
                   rel="me noreferrer"
-                  className="group inline-flex min-h-[40px] items-center gap-1.5 text-fg/85 transition-colors duration-fast hover:text-accent"
+                  title={label}
+                  className="grid h-11 w-11 place-items-center rounded-full text-muted transition-colors duration-fast hover:text-fg focus-visible:text-fg"
                 >
-                  {label}
-                  <FiArrowUpRight
-                    className="text-muted transition-transform duration-fast ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                    aria-hidden="true"
-                  />
+                  {/* X is a filled mark among outlines: a size smaller to weigh the same */}
+                  <Icon size={label === "X" ? 16 : 19} aria-hidden="true" />
+                  <span className="sr-only">
+                    {label} ({t("portfolio.opensNewTab")})
+                  </span>
                 </a>
               </li>
-            ))}
-          </ul>
-        </nav>
+            );
+          })}
+        </ul>
       </div>
 
       {/* Left-aligned: the floating "Ask AI" button sits over the bottom right corner,
