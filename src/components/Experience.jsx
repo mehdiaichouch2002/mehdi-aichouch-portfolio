@@ -1,10 +1,37 @@
 import { useRef } from "react";
-import { m, useScroll, useSpring } from "motion/react";
+import { m, useAnimate, useScroll, useSpring } from "motion/react";
+import { FiChevronDown } from "react-icons/fi";
 import { useLanguage } from "../context/LanguageContext";
 import SectionHeader from "./common/SectionHeader";
 import Reveal from "./motion/Reveal";
 import { DUR, EASE } from "../lib/motion";
 import { entryUses } from "../data/skillUses";
+
+// The full list of a role's changes, behind a native <details>: closed in the
+// prerendered HTML, works without JavaScript. With it, the list fades in when
+// opened (opacity and transform only, skipped with reduced motion).
+const AllChanges = ({ points, label }) => {
+  const [scope, animate] = useAnimate();
+  const onToggle = (e) => {
+    if (!e.currentTarget.open || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    animate(scope.current, { opacity: [0, 1], y: [-6, 0] }, { duration: DUR.base, ease: EASE });
+  };
+  return (
+    <details className="changes mt-4 max-w-[44rem]" onToggle={onToggle}>
+      <summary className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[0.95rem] text-fg/80 transition-colors duration-fast hover:text-accent">
+        {label}
+        <FiChevronDown className="changes-chevron" aria-hidden="true" />
+      </summary>
+      <ul ref={scope} className="mt-2 space-y-2.5 border-l border-line pl-5">
+        {points.map((point) => (
+          <li key={point} className="leading-[1.65] text-fg/70">
+            {point}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+};
 
 const Experience = () => {
   const { t } = useLanguage();
@@ -44,18 +71,33 @@ const Experience = () => {
                   transition={{ duration: DUR.base, ease: EASE }}
                   aria-hidden="true"
                 />
-                <p className="text-[0.9rem] text-muted tabular-nums">{job.date}</p>
+                {/* Each role is a release: version, date, then what it shipped */}
+                <p className="flex flex-wrap items-baseline gap-x-3 text-[0.9rem] text-muted tabular-nums">
+                  <span className="font-mono text-[0.8rem] text-fg">{job.version}</span>
+                  {job.date}
+                </p>
                 <h3 className="mt-2 text-[1.3rem] leading-snug tracking-[-0.02em]">{job.role}</h3>
                 <p className="mt-0.5 text-fg/70">{job.org}</p>
                 {job.note && <p className="mt-1 text-sm text-muted">{job.note}</p>}
+                <p className="mt-3 font-mono text-[0.78rem] leading-[1.6] text-muted">
+                  <span className="sr-only">{t("timeline.added")} </span>
+                  <span className="text-accent" aria-hidden="true">
+                    +{" "}
+                  </span>
+                  {job.added}
+                </p>
+                {/* Outcomes first; the full list stays one click away */}
                 <ul className="mt-4 max-w-[44rem] space-y-2.5">
-                  {job.points.map((point) => (
-                    <li key={point} className="relative pl-5 leading-[1.65] text-fg/80">
+                  {job.highlights.map((point) => (
+                    <li key={point} className="relative pl-5 leading-[1.65] text-fg/85">
                       <span className="absolute left-0 top-[0.8em] h-px w-2.5 bg-muted" aria-hidden="true" />
                       {point}
                     </li>
                   ))}
                 </ul>
+                {job.points.length > 1 && (
+                  <AllChanges points={job.points} label={t("timeline.allChanges").replace("{count}", job.points.length)} />
+                )}
               </Reveal>
             ))}
           </ol>

@@ -366,6 +366,20 @@
   .group:focus-within .receipt-overlay { transform: translateY(0); }
 }
 
+/* "Show all changes" in Experience: a native <details> without its marker */
+.changes > summary {
+  list-style: none;
+}
+.changes > summary::-webkit-details-marker {
+  display: none;
+}
+.changes-chevron {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.changes[open] .changes-chevron {
+  transform: rotate(180deg);
+}
+
 /* Skills as evidence (components/Skills.jsx): each tool shows where it was used.
    The "Used in" line sits in the row's reserved bottom padding (.skill-row), so
    it appears without moving anything; the dimming of everything else is generated

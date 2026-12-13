@@ -53,6 +53,8 @@ const translations = {
       title: "Experience",
       intro: "Three years of Magento in production at Cartware / Morocommerce, then Shopify, Laravel and Next.js sites as a freelancer.",
       educationTitle: "Education",
+      allChanges: "Show all changes ({count})",
+      added: "Added:",
       certificationTitle: "Certification",
     },
     portfolio: {
@@ -310,6 +312,12 @@ const translations = {
       {
         id: "freelance",
         short: "Freelance work",
+        version: "v2.0",
+        added: "Shopify, Liquid, Horizon, Bagisto, Astro, Keystatic",
+        highlights: [
+          "Shipped Mercato TNG's store on Laravel 12 / Bagisto in 4 languages, with the old site's full catalogue migrated.",
+          "Built a Shopify store on the Horizon theme for a Moroccan furniture brand: 0 Theme Check errors and an accessibility score of 100.",
+        ],
         org: "Self-employed, remote",
         role: "Full-stack developer (freelance)",
         date: "Aug 2026 – Present",
@@ -324,8 +332,15 @@ const translations = {
       {
         id: "morocommerce",
         short: "Morocommerce",
+        version: "v1.0",
+        added: "Magento 2.4, Hyvä, Entra ID SSO, Amplience, Adyen",
+        highlights: [
+          "Cut production bugs by 45% by refactoring 50,000+ lines of legacy code and stabilising Docker and CI/CD.",
+          "Kept Hyvä storefronts above 95 on Google PageSpeed, on stores serving 50,000+ monthly users.",
+          "Connected Carhartt WIP's B2B store to its partners: a REST API for the Amplience DAM and Entra ID single sign-on.",
+        ],
         org: "Cartware / Morocommerce, Fès",
-        role: "Magento 2 developer (full-stack)",
+        role: "Magento\u00A02 developer (full-stack)",
         date: "Jan 2024 – Jul 2026",
         points: [
           "Built and maintained features end to end on three Magento 2.4.x platforms (Carhartt WIP B2B, Anita, Edwin Europe) serving 50,000+ monthly users.",
@@ -341,6 +356,11 @@ const translations = {
       {
         id: "laravel-internship",
         short: "Laravel internship",
+        version: "v0.2",
+        added: "Laravel 10, REST, RBAC",
+        highlights: [
+          "Halved response times on an internal platform used daily by 25+ employees, with role-based access and query tuning.",
+        ],
         org: "Cartware / Morocommerce, Fès",
         role: "Laravel developer (internship)",
         date: "Aug – Dec 2023",
@@ -353,6 +373,11 @@ const translations = {
       {
         id: "university-internship",
         short: "University internship",
+        version: "v0.1",
+        added: "PHP, MySQL",
+        highlights: [
+          "Removed 70% of manual HR work with a PHP / MySQL leave and payroll app.",
+        ],
         org: "Sidi Mohamed Ben Abdellah University, Fès",
         role: "Web developer (internship)",
         date: "Mar – Apr 2023",
@@ -435,6 +460,8 @@ const translations = {
       title: "Parcours",
       intro: "Trois ans de Magento en production chez Cartware / Morocommerce, puis des sites Shopify, Laravel et Next.js en freelance.",
       educationTitle: "Formation",
+      allChanges: "Voir tous les changements ({count})",
+      added: "Ajouté :",
       certificationTitle: "Certification",
     },
     portfolio: {
@@ -698,6 +725,12 @@ const translations = {
       {
         id: "freelance",
         short: "Missions freelance",
+        version: "v2.0",
+        added: "Shopify, Liquid, Horizon, Bagisto, Astro, Keystatic",
+        highlights: [
+          "Boutique de Mercato TNG livrée sous Laravel 12 / Bagisto en 4 langues, avec tout le catalogue de l'ancien site migré.",
+          "Boutique Shopify d'une marque marocaine de mobilier sur le thème Horizon : 0 erreur Theme Check et un score d'accessibilité de 100.",
+        ],
         org: "Indépendant, à distance",
         role: "Développeur full-stack freelance",
         date: "Depuis août 2026",
@@ -712,8 +745,15 @@ const translations = {
       {
         id: "morocommerce",
         short: "Morocommerce",
+        version: "v1.0",
+        added: "Magento 2.4, Hyvä, SSO Entra ID, Amplience, Adyen",
+        highlights: [
+          "-45 % de bugs en production en refactorisant 50 000+ lignes de code legacy et en fiabilisant Docker et la CI/CD.",
+          "Vitrines Hyvä constamment au-dessus de 95 sur Google PageSpeed, sur des boutiques à 50 000+ utilisateurs mensuels.",
+          "Boutique B2B Carhartt WIP reliée à ses partenaires : API REST pour le DAM Amplience et SSO Entra ID.",
+        ],
         org: "Cartware / Morocommerce, Fès",
-        role: "Développeur Magento 2 (full-stack)",
+        role: "Développeur Magento\u00A02 (full-stack)",
         date: "Janv. 2024 – Juil. 2026",
         points: [
           "Développement de fonctionnalités de bout en bout sur trois plateformes Magento 2.4.x (Carhartt WIP B2B, Anita, Edwin Europe), 50 000+ utilisateurs mensuels.",
@@ -729,6 +769,11 @@ const translations = {
       {
         id: "laravel-internship",
         short: "Stage Laravel",
+        version: "v0.2",
+        added: "Laravel 10, REST, RBAC",
+        highlights: [
+          "Temps de réponse divisé par deux sur une plateforme interne utilisée chaque jour par 25+ collaborateurs, avec RBAC et optimisation des requêtes.",
+        ],
         org: "Cartware / Morocommerce, Fès",
         role: "Développeur Laravel (stage)",
         date: "Août – Déc. 2023",
@@ -741,6 +786,11 @@ const translations = {
       {
         id: "university-internship",
         short: "Stage à l'université",
+        version: "v0.1",
+        added: "PHP, MySQL",
+        highlights: [
+          "-70 % d'opérations RH manuelles avec une application de congés et de paie en PHP / MySQL.",
+        ],
         org: "Université Sidi Mohamed Ben Abdellah, Fès",
         role: "Développeur web (stage)",
         date: "Mars – Avr. 2023",

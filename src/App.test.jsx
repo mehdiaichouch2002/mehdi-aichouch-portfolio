@@ -301,3 +301,28 @@ describe("Skills as evidence", () => {
     expect(line).toHaveTextContent(/\+3 more$/);
   });
 });
+
+describe("Experience changelog", () => {
+  // Key figures from the resume bullets: rewriting the timeline must keep every one
+  const FIGURES = {
+    en: ["50,000+ monthly users", "95 on Google PageSpeed", "45%", "50,000+ lines", "25+ employees", "15+ REST endpoints", "halving response times", "70% of manual HR work", "4 languages"],
+    fr: ["50 000+ utilisateurs mensuels", "au-dessus de 95", "-45 %", "50 000+ lignes", "25+ collaborateurs", "15+ endpoints REST", "divisé par deux", "-70 %", "4 langues"],
+  };
+
+  test.each(["en", "fr"])("keeps every key figure of the resume (%s)", (lang) => {
+    if (lang === "fr") window.history.replaceState(null, "", "/fr");
+    render(<App />);
+    const timeline = document.getElementById("experience").textContent;
+    for (const figure of FIGURES[lang]) expect({ figure, found: timeline.includes(figure) }).toEqual({ figure, found: true });
+  });
+
+  test("shows outcomes first, with the full list in a closed disclosure", () => {
+    render(<App />);
+    const section = document.getElementById("experience");
+    expect(within(section).getByText("v1.0")).toBeInTheDocument();
+    const details = section.querySelectorAll("details");
+    expect(details.length).toBeGreaterThan(0);
+    details.forEach((d) => expect(d.open).toBe(false));
+    expect(within(section).getByText(/show all changes \(8\)/i)).toBeInTheDocument();
+  });
+});
