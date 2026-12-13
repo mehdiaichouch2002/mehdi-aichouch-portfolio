@@ -370,6 +370,7 @@ const translations = {
       errors: {
         dailyLimit: "The assistant has used up its free answers for today. Email Mehdi at [mehdi2002aichouch@gmail.com](mailto:mehdi2002aichouch@gmail.com) or use the [contact form](#contact): he replies himself.",
         rateLimit: "The free AI model is busy right now. Try again in a few seconds.",
+        visitorLimit: "That's all the questions I can answer for you today: the assistant runs on a free plan shared by every visitor. Email Mehdi at [mehdi2002aichouch@gmail.com](mailto:mehdi2002aichouch@gmail.com) or use the [contact form](#contact): he replies himself.",
         generic: "Something went wrong. Try again, or email Mehdi at [mehdi2002aichouch@gmail.com](mailto:mehdi2002aichouch@gmail.com).",
       },
     },
@@ -844,6 +845,7 @@ const translations = {
       errors: {
         dailyLimit: "L'assistant a épuisé ses réponses gratuites pour aujourd'hui. Écrivez à Mehdi à [mehdi2002aichouch@gmail.com](mailto:mehdi2002aichouch@gmail.com) ou via le [formulaire de contact](#contact) : il répond lui-même.",
         rateLimit: "Le modèle d'IA gratuit est occupé. Réessayez dans quelques secondes.",
+        visitorLimit: "C'est tout ce que je peux répondre pour vous aujourd'hui : l'assistant fonctionne avec une offre gratuite partagée par tous les visiteurs. Écrivez à Mehdi à [mehdi2002aichouch@gmail.com](mailto:mehdi2002aichouch@gmail.com) ou via le [formulaire de contact](#contact) : il répond lui-même.",
         generic: "Une erreur s'est produite. Réessayez, ou écrivez à Mehdi à [mehdi2002aichouch@gmail.com](mailto:mehdi2002aichouch@gmail.com).",
       },
     },

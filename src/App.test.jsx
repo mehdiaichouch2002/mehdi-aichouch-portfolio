@@ -448,3 +448,38 @@ describe("Hero deck", () => {
     expect(within(deck).getByText("CAFEA Espresso")).toBeInTheDocument();
   });
 });
+
+describe("Chat quota per visitor", () => {
+  const { quotaBlock, recordQuestion, recordSiteEmpty, VISITOR_DAILY_LIMIT } = require("./lib/chatQuota");
+  const day1 = new Date("2026-12-13T10:00:00Z");
+  const day2 = new Date("2026-12-14T00:01:00Z");
+
+  test("stops a visitor after the daily limit and resets at 00:00 UTC", () => {
+    for (let i = 0; i < VISITOR_DAILY_LIMIT; i++) {
+      expect(quotaBlock(day1)).toBeNull();
+      recordQuestion(day1);
+    }
+    expect(quotaBlock(day1)).toBe("visitor_limit");
+    expect(quotaBlock(day2)).toBeNull();
+  });
+
+  test("remembers an empty shared quota for the rest of the day", () => {
+    recordSiteEmpty(day1);
+    expect(quotaBlock(day1)).toBe("daily_limit");
+    expect(quotaBlock(day2)).toBeNull();
+  });
+
+  test("a capped visitor's question never reaches the network", async () => {
+    const fetchSpy = jest.spyOn(window, "fetch").mockImplementation(() => Promise.reject(new Error("no network")));
+    for (let i = 0; i < VISITOR_DAILY_LIMIT; i++) recordQuestion();
+    render(<App />);
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const dialog = await screen.findByRole("dialog", { name: /search the site or ask the ai/i }, { timeout: 8000 });
+    const input = within(dialog).getByRole("combobox");
+    fireEvent.change(input, { target: { value: "what does he do with shopify" } });
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(await within(dialog).findByText(/all the questions i can answer for you today/i)).toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+});

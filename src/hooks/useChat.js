@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { streamChatResponse } from "../services/chatService";
 import { useLanguage } from "../context/LanguageContext";
+import { quotaBlock, recordQuestion, recordSiteEmpty } from "../lib/chatQuota";
 
 const useChat = () => {
   const { t } = useLanguage();
@@ -23,6 +24,15 @@ const useChat = () => {
     const userMsg = { role: "user", content: text };
     const apiMessages = [...history, userMsg];
 
+    // Checked before any request: a capped visitor costs the shared quota nothing
+    const blocked = quotaBlock();
+    if (blocked) {
+      const key = blocked === "daily_limit" ? "dailyLimit" : "visitorLimit";
+      setMessages([...apiMessages, { role: "assistant", content: t(`chat.errors.${key}`) }]);
+      return;
+    }
+    recordQuestion();
+
     setMessages([...apiMessages, { role: "assistant", content: "" }]);
     setStreaming(true);
 
@@ -38,6 +48,7 @@ const useChat = () => {
       if (!accumulated) throw new Error("Empty response from model");
     } catch (err) {
       console.error("[AI chat]", err);
+      if (err.message === "daily_limit") recordSiteEmpty();
       const key = { daily_limit: "dailyLimit", rate_limit: "rateLimit" }[err.message] ?? "generic";
       setMessages([...apiMessages, { role: "assistant", content: t(`chat.errors.${key}`) }]);
     } finally {
