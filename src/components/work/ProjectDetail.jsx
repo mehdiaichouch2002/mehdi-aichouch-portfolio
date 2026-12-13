@@ -55,6 +55,7 @@ const ProjectDetail = ({ project, onClose }) => {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const isClient = project.category === "commercial";
+  const isStore = !!project.store;
   // Projects with a slug have a full case study (caseStudies.<slug>), with its own URL
   const study = project.slug ? t(`caseStudies.${project.slug}`) : null;
   const isCase = study && typeof study === "object";
@@ -132,7 +133,7 @@ const ProjectDetail = ({ project, onClose }) => {
         </button>
 
         <div className="relative z-10 bg-surface-2 p-6 md:p-10">
-          <p className="eyebrow">{isClient ? t("portfolio.caseStudy") : t(`portfolio.kind.${project.category}`)}</p>
+          <p className="eyebrow">{isStore ? t("portfolio.caseStudy") : t(`portfolio.kind.${project.category}`)}</p>
           <m.h2
             layoutId={`title-${project.id}`}
             id={`project-${project.id}-title`}
@@ -160,9 +161,9 @@ const ProjectDetail = ({ project, onClose }) => {
             )}
 
             <a href={project.href} target="_blank" rel="noreferrer" className="btn-primary mt-8">
-              {isClient || project.hosted ? (
+              {isStore || project.hosted ? (
                 <>
-                  {t(isClient ? "portfolio.visitStore" : "portfolio.visitSite")} · {hostname(project.href)}
+                  {t(isStore ? "portfolio.visitStore" : "portfolio.visitSite")} · {hostname(project.href)}
                   <FiArrowUpRight aria-hidden="true" />
                 </>
               ) : (

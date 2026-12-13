@@ -13,9 +13,9 @@ import anitaPhone from "../../assets/hero/anita-phone.webp";
 import edwin from "../../assets/hero/edwin-1040.webp";
 import edwinSm from "../../assets/hero/edwin-560.webp";
 import edwinPhone from "../../assets/hero/edwin-phone.webp";
-import cafea from "../../assets/hero/cafea-1040.webp";
-import cafeaSm from "../../assets/hero/cafea-560.webp";
-import cafeaPhone from "../../assets/hero/cafea-phone.webp";
+import lunea from "../../assets/hero/lunea-1040.webp";
+import luneaSm from "../../assets/hero/lunea-560.webp";
+import luneaPhone from "../../assets/hero/lunea-phone.webp";
 
 // The hero's object is the work itself: a deck of the real stores, each a browser
 // window (a real screenshot of the live site, scripts/covers/.shots) with the
@@ -25,9 +25,9 @@ import cafeaPhone from "../../assets/hero/cafea-phone.webp";
 // deck exactly where it is. With reduced motion it never starts.
 const SHOTS = {
   "carhartt-wip-b2b": [carhartt, carharttSm, carharttPhone],
+  "lunea-home": [lunea, luneaSm, luneaPhone],
   anita: [anita, anitaSm, anitaPhone],
   "edwin-europe": [edwin, edwinSm, edwinPhone],
-  "cafea-espresso": [cafea, cafeaSm, cafeaPhone],
 };
 export const DECK = Object.keys(SHOTS).map((slug) => {
   const p = projects.find((x) => x.slug === slug);

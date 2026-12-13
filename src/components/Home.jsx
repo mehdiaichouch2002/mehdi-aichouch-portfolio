@@ -7,7 +7,7 @@ import HeroDeck from "./hero/HeroDeck";
 import Magnetic from "./motion/Magnetic";
 import RollText from "./motion/RollText";
 
-const liveStores = projects.filter((p) => p.category === "commercial");
+const liveStores = projects.filter((p) => p.store);
 const hostname = (url) => new URL(url).hostname.replace(/^www\./, "");
 
 // The subline's phrases name what he builds, a shade brighter than the words between

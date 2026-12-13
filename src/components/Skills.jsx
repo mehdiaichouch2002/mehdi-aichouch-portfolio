@@ -95,9 +95,9 @@ const useEvidence = () => {
     if (!uses) return null;
     const own = (uses.projects ?? []).map((id) => projects.find((p) => p.id === id));
     const refs = [
-      ...own.filter((p) => p.category === "commercial"),
+      ...own.filter((p) => p.store),
       ...(uses.entries ?? []).map((id) => entries.find((e) => e.id === id)),
-      ...own.filter((p) => p.category !== "commercial"),
+      ...own.filter((p) => !p.store),
     ].map((ref) =>
       "title" in ref
         ? { key: `p${ref.id}`, name: ref.title, href: ref.slug ? caseStudyPath(lang, ref.slug) : "#portfolio", slug: ref.slug }

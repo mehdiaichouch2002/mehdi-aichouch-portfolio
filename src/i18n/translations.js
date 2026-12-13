@@ -55,6 +55,7 @@ const translations = {
           anita: "Magento 2 store of the German lingerie brand: features built and maintained end to end.",
           "edwin-europe": "Magento 2 store of the Japanese denim brand in Europe: Apple Pay on Adyen at the checkout.",
           "cafea-espresso": "Concept site for a Moroccan coffee importer, one scroll from the farm to the cup, in Next.js and Three.js.",
+          "lunea-home": "Shopify store of a Moroccan furniture brand, on Horizon: the selection goes to an advisor on WhatsApp, in French, Arabic and English.",
         },
       },
     },
@@ -76,7 +77,7 @@ const translations = {
     },
     portfolio: {
       title: "Work",
-      description: "Magento 2 stores for three European brands, client sites for Moroccan businesses, plus modules and tools.",
+      description: "Magento 2 stores for three European brands, a Shopify store and client sites for Moroccan businesses, plus modules and tools.",
       live: "Live",
       role: "My role",
       clientRole: "Magento 2 developer (full-stack) at Cartware / Morocommerce",
@@ -106,6 +107,17 @@ const translations = {
           ["Features, end to end", "✓"],
           ["Apple Pay on Adyen", "×1"],
         ],
+        lunea: [
+          ["Horizon theme, custom Liquid sections", "✓"],
+          ["Languages, Arabic right to left", "×3"],
+          ["Selection sent on WhatsApp", "✓"],
+          ["Search & Discovery filters", "✓"],
+          ["Theme Check errors", "0"],
+        ],
+      },
+      // Stores outside the shared users figure: their own period and total line
+      receiptMeta: {
+        lunea: { period: "2026", totalLabel: "Accessibility, every page type", totalValue: "100" },
       },
       opensNewTab: "opens in a new tab",
       otherTitle: "Freelance, open-source and personal projects",
@@ -125,6 +137,8 @@ const translations = {
       screenshotAlt: "Screenshot of the {title} website",
       coverAlt: "{title} project cover",
       projects: {
+        lunea:
+          "The Shopify store of Lunéa Home, a Moroccan furniture and decoration brand, on Shopify's Horizon theme with custom Liquid sections. Prices are given on quote, so visitors build a selection and send it to an advisor on WhatsApp. French, Arabic (right to left) and English, Search & Discovery filters, 0 Theme Check errors and a Lighthouse accessibility score of 100 on every page type.",
         bismilah:
           "Website for a real estate agency in Meknès, in French and Arabic (right-to-left). Visitors filter properties for sale or rent by type, neighbourhood, budget and bedrooms, open a listing with its photo gallery, and send the agency a pre-written WhatsApp message. Owners can submit a property the same way. No server or database: the agency edits listings, hours and reviews in one data file. Next.js 16, TypeScript, Tailwind CSS, RealEstateAgent structured data.",
         tmdrive:
@@ -176,6 +190,26 @@ const translations = {
       layersLabel: "The store, layer by layer",
     },
     caseStudies: {
+      "lunea-home": {
+        seoTitle: "Lunéa Home Shopify store: case study | Mehdi Aichouch",
+        seoDescription: "Case study: the Shopify store of Lunéa Home, a Moroccan furniture brand, on the Horizon theme, in French, Arabic (RTL) and English, with orders on WhatsApp.",
+        summary: "The Shopify store of a Moroccan furniture brand, in three languages, where visitors send their selection to an advisor on WhatsApp.",
+        context: [
+          ["client", "Lunéa Home, Moroccan furniture and decoration brand (freelance)"],
+          ["role", "Shopify development"],
+          ["when", "Nov – Dec 2026"],
+          ["stack", "Shopify, Horizon theme, Liquid, Search & Discovery"],
+        ],
+        challenge: "Sell furniture online without online payment, by the client's choice, in three languages, one of them written right to left.",
+        decisions: [
+          ["Shopify's official Horizon theme, extended with custom Liquid sections", "The brand gets the pages it needs while the theme stays on Shopify's update path."],
+          ["The cart becomes a selection sent to an advisor on WhatsApp", "Prices are given on quote by an advisor, so the store's job is to start that conversation with everything already chosen."],
+          ["French, Arabic and English from one theme, with the layout mirrored for Arabic", "One set of sections to maintain instead of a separate right-to-left design."],
+          ["Shopify Theme Check and Lighthouse on every page type, tested from 360 to 1440 px", "Problems were caught before launch, not reported by customers."],
+        ],
+        result: "Live at luneahome.ma since December 2026: 0 Theme Check errors and a Lighthouse accessibility score of 100 on every page type.",
+        layers: ["Shopify, Horizon theme", "Custom Liquid sections", "WhatsApp, Search & Discovery"],
+      },
       "carhartt-wip-b2b": {
         seoTitle: "Carhartt WIP B2B store: case study | Mehdi Aichouch",
         seoDescription: "How the Carhartt WIP wholesale store connects to partners: a REST API layer for the Amplience DAM, Entra ID single sign-on and B2B pricing, on Magento 2.4.",
@@ -382,7 +416,7 @@ const translations = {
         added: "Shopify, Liquid, Horizon, Bagisto, Astro, Keystatic",
         highlights: [
           "Shipped Mercato TNG's store on Laravel 12 / Bagisto in 4 languages, with the old site's full catalogue migrated.",
-          "Built a Shopify store on the Horizon theme for a Moroccan furniture brand: 0 Theme Check errors and an accessibility score of 100.",
+          "Built and launched Lunéa Home's Shopify store on the Horizon theme (luneahome.ma): 0 Theme Check errors and an accessibility score of 100.",
         ],
         org: "Self-employed, remote",
         role: "Full-stack developer (freelance)",
@@ -390,7 +424,7 @@ const translations = {
         note: "Client projects for businesses in Morocco, some through agencies.",
         points: [
           "Through the J2HB agency, built the online store of Mercato TNG, a Moroccan home-appliance retailer, on Laravel 12 / Bagisto, PHP 8.3, MySQL and Redis: 4 languages (French, Arabic RTL, English, Spanish), stock management, cash on delivery and PayPal, the old site's full catalogue migrated, Docker setup, Pest and Playwright tests.",
-          "Built the Shopify store of a Moroccan furniture brand on the Horizon theme with custom Liquid sections: visitors send their selection to an advisor on WhatsApp, in French, Arabic (RTL) and English, with Search & Discovery filters, 0 Theme Check errors and a Lighthouse accessibility score of 100. Ready for launch, not public yet.",
+          "Built the Shopify store of Lunéa Home, a Moroccan furniture brand, on the Horizon theme with custom Liquid sections: visitors send their selection to an advisor on WhatsApp, in French, Arabic (RTL) and English, with Search & Discovery filters, 0 Theme Check errors and a Lighthouse accessibility score of 100. Live at luneahome.ma since December 2026.",
           "Building the catalogue site of a Moroccan wall and floor surfaces brand with Astro, Tailwind CSS and the Keystatic CMS, so the client edits products and articles without code: French and English, quotes requested on WhatsApp. In progress.",
           "Built the websites of a real estate agency and a car rental company in Meknès (Next.js 16, TypeScript, French and Arabic RTL): search by criteria and contact through pre-written WhatsApp messages.",
         ],
@@ -527,6 +561,7 @@ const translations = {
           anita: "Boutique Magento 2 de la marque allemande de lingerie : fonctionnalités développées et maintenues de bout en bout.",
           "edwin-europe": "Boutique Magento 2 de la marque de denim japonaise en Europe : Apple Pay sur Adyen au paiement.",
           "cafea-espresso": "Site conceptuel pour un importateur de café marocain, un seul défilement de la ferme à la tasse, en Next.js et Three.js.",
+          "lunea-home": "Boutique Shopify d'une marque marocaine de mobilier, sur Horizon : la sélection part chez un conseiller sur WhatsApp, en français, arabe et anglais.",
         },
       },
     },
@@ -548,7 +583,7 @@ const translations = {
     },
     portfolio: {
       title: "Projets",
-      description: "Des boutiques Magento 2 pour trois marques européennes, des sites clients pour des entreprises marocaines, plus des modules et des outils.",
+      description: "Des boutiques Magento 2 pour trois marques européennes, une boutique Shopify et des sites clients pour des entreprises marocaines, plus des modules et des outils.",
       live: "En ligne",
       role: "Mon rôle",
       clientRole: "Développeur Magento 2 (full-stack) chez Cartware / Morocommerce",
@@ -575,6 +610,16 @@ const translations = {
           ["Fonctionnalités, de bout en bout", "✓"],
           ["Apple Pay sur Adyen", "×1"],
         ],
+        lunea: [
+          ["Thème Horizon, sections Liquid sur mesure", "✓"],
+          ["Langues, arabe de droite à gauche", "×3"],
+          ["Sélection envoyée sur WhatsApp", "✓"],
+          ["Filtres Search & Discovery", "✓"],
+          ["Erreurs Theme Check", "0"],
+        ],
+      },
+      receiptMeta: {
+        lunea: { period: "2026", totalLabel: "Accessibilité, chaque type de page", totalValue: "100" },
       },
       opensNewTab: "s'ouvre dans un nouvel onglet",
       otherTitle: "Projets freelance, open source et personnels",
@@ -592,6 +637,8 @@ const translations = {
       screenshotAlt: "Capture d'écran du site {title}",
       coverAlt: "Visuel du projet {title}",
       projects: {
+        lunea:
+          "La boutique Shopify de Lunéa Home, marque marocaine de mobilier et de décoration, sur le thème Horizon de Shopify avec des sections Liquid sur mesure. Les prix sont sur devis : le visiteur compose sa sélection et l'envoie à un conseiller sur WhatsApp. Français, arabe (de droite à gauche) et anglais, filtres Search & Discovery, 0 erreur Theme Check et un score d'accessibilité Lighthouse de 100 sur chaque type de page.",
         bismilah:
           "Site d'une agence immobilière de Meknès, en français et en arabe (de droite à gauche). Les visiteurs filtrent les biens à vendre ou à louer par type, quartier, budget et nombre de chambres, ouvrent une annonce avec sa galerie photo et contactent l'agence par un message WhatsApp déjà rédigé. Les propriétaires peuvent proposer leur bien de la même façon. Sans serveur ni base de données : l'agence modifie les annonces, les horaires et les avis dans un seul fichier. Next.js 16, TypeScript, Tailwind CSS, données structurées RealEstateAgent.",
         tmdrive:
@@ -640,6 +687,26 @@ const translations = {
       layersLabel: "La boutique, couche par couche",
     },
     caseStudies: {
+      "lunea-home": {
+        seoTitle: "Boutique Shopify Lunéa Home : étude de cas | Mehdi Aichouch",
+        seoDescription: "Étude de cas : la boutique Shopify de Lunéa Home, marque marocaine de mobilier, sur le thème Horizon, en français, arabe (RTL) et anglais, avec WhatsApp.",
+        summary: "La boutique Shopify d'une marque marocaine de mobilier, en trois langues, où le visiteur envoie sa sélection à un conseiller sur WhatsApp.",
+        context: [
+          ["client", "Lunéa Home, marque marocaine de mobilier et de décoration (freelance)"],
+          ["role", "Développement Shopify"],
+          ["when", "Nov. – déc. 2026"],
+          ["stack", "Shopify, thème Horizon, Liquid, Search & Discovery"],
+        ],
+        challenge: "Vendre des meubles en ligne sans paiement en ligne, par choix du client, en trois langues dont une qui s'écrit de droite à gauche.",
+        decisions: [
+          ["Le thème officiel Horizon de Shopify, étendu par des sections Liquid sur mesure", "La marque a les pages dont elle a besoin, et le thème reste dans le cycle de mises à jour de Shopify."],
+          ["Le panier devient une sélection envoyée à un conseiller sur WhatsApp", "Les prix sont donnés sur devis par un conseiller : la boutique sert à lancer cette conversation, avec tout déjà choisi."],
+          ["Français, arabe et anglais dans un seul thème, avec la mise en page inversée pour l'arabe", "Un seul jeu de sections à maintenir au lieu d'un design séparé de droite à gauche."],
+          ["Shopify Theme Check et Lighthouse sur chaque type de page, testé de 360 à 1440 px", "Les problèmes ont été trouvés avant le lancement, pas signalés par les clients."],
+        ],
+        result: "En ligne sur luneahome.ma depuis décembre 2026 : 0 erreur Theme Check et un score d'accessibilité Lighthouse de 100 sur chaque type de page.",
+        layers: ["Shopify, thème Horizon", "Sections Liquid sur mesure", "WhatsApp, Search & Discovery"],
+      },
       "carhartt-wip-b2b": {
         seoTitle: "Boutique B2B Carhartt WIP : étude de cas | Mehdi Aichouch",
         seoDescription: "Comment la boutique de gros Carhartt WIP se connecte aux revendeurs : API REST pour le DAM Amplience, SSO Entra ID et prix B2B, sous Magento 2.4.",
@@ -857,7 +924,7 @@ const translations = {
         added: "Shopify, Liquid, Horizon, Bagisto, Astro, Keystatic",
         highlights: [
           "Boutique de Mercato TNG livrée sous Laravel 12 / Bagisto en 4 langues, avec tout le catalogue de l'ancien site migré.",
-          "Boutique Shopify d'une marque marocaine de mobilier sur le thème Horizon : 0 erreur Theme Check et un score d'accessibilité de 100.",
+          "Boutique Shopify de Lunéa Home livrée et lancée sur le thème Horizon (luneahome.ma) : 0 erreur Theme Check et un score d'accessibilité de 100.",
         ],
         org: "Indépendant, à distance",
         role: "Développeur full-stack freelance",
@@ -865,7 +932,7 @@ const translations = {
         note: "Projets clients pour des entreprises au Maroc, dont certains via des agences.",
         points: [
           "Via l'agence J2HB, développement de la boutique en ligne de Mercato TNG, distributeur marocain d'électroménager, sous Laravel 12 / Bagisto, PHP 8.3, MySQL et Redis : 4 langues (français, arabe RTL, anglais, espagnol), gestion des stocks, paiement à la livraison et PayPal, migration complète du catalogue de l'ancien site, environnement Docker, tests Pest et Playwright.",
-          "Développement de la boutique Shopify d'une marque marocaine de mobilier sur le thème Horizon, avec des sections Liquid sur mesure : le visiteur envoie sa sélection à un conseiller sur WhatsApp, en français, arabe (RTL) et anglais, avec les filtres Search & Discovery, 0 erreur Theme Check et un score d'accessibilité Lighthouse de 100. Prête pour le lancement, pas encore publique.",
+          "Développement de la boutique Shopify de Lunéa Home, marque marocaine de mobilier, sur le thème Horizon, avec des sections Liquid sur mesure : le visiteur envoie sa sélection à un conseiller sur WhatsApp, en français, arabe (RTL) et anglais, avec les filtres Search & Discovery, 0 erreur Theme Check et un score d'accessibilité Lighthouse de 100. En ligne sur luneahome.ma depuis décembre 2026.",
           "Développement en cours du site catalogue d'une marque marocaine de revêtements muraux et de sols avec Astro, Tailwind CSS et le CMS Keystatic, pour que le client modifie produits et articles sans code : français et anglais, devis demandés sur WhatsApp.",
           "Sites d'une agence immobilière et d'un loueur de voitures à Meknès (Next.js 16, TypeScript, français et arabe RTL) : recherche par critères et contact par messages WhatsApp pré-remplis.",
         ],

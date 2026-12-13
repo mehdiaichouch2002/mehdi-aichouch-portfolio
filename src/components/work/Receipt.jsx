@@ -12,6 +12,9 @@ const Receipt = ({ receiptKey, variant }) => {
   const { t } = useLanguage();
   const items = t(`portfolio.receipts.${receiptKey}`);
   if (!Array.isArray(items)) return null;
+  // A store outside the shared figure has its own period and total (receiptMeta.<key>)
+  const own = t(`portfolio.receiptMeta.${receiptKey}`);
+  const meta = (key) => (own && typeof own === "object" && own[key]) || t(`portfolio.receipt.${key}`);
 
   return (
     // The outer box carries the shadow: the paper's perforated edge is a mask,
@@ -20,7 +23,7 @@ const Receipt = ({ receiptKey, variant }) => {
       <div className="receipt">
         <p className="receipt-head">
           <span>{t("portfolio.receipt.title")}</span>
-          <span>{t("portfolio.receipt.period")}</span>
+          <span>{meta("period")}</span>
         </p>
         <ul className="receipt-lines">
           {items.map(([label, qty]) => (
@@ -32,9 +35,9 @@ const Receipt = ({ receiptKey, variant }) => {
           ))}
         </ul>
         <p className="receipt-total">
-          <span>{t("portfolio.receipt.totalLabel")}</span>
+          <span>{meta("totalLabel")}</span>
           <span className="receipt-leader" aria-hidden="true" />
-          <span>{t("portfolio.receipt.totalValue")}</span>
+          <span>{meta("totalValue")}</span>
         </p>
       </div>
     </div>

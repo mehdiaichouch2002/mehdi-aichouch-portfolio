@@ -9,12 +9,12 @@ import ProjectRow from "./work/ProjectRow";
 import ProjectDetail from "./work/ProjectDetail";
 import CursorPill from "./work/CursorPill";
 
-const clientWork = projects.filter((p) => p.category === "commercial");
+const clientWork = projects.filter((p) => p.store);
 // Live sites first (they can be opened, not just read), then Magento modules:
 // they're closest to the client work above
 const isMagento = (p) => p.tech.includes("Magento 2");
 const otherWork = projects
-  .filter((p) => p.category !== "commercial")
+  .filter((p) => !p.store)
   .sort((a, b) => b.hosted - a.hosted || isMagento(b) - isMagento(a));
 const INITIAL_VISIBLE = 6;
 const bySlug = (slug) => (slug && projects.find((p) => p.slug === slug)) || null;
@@ -91,7 +91,7 @@ const Portfolio = () => {
         <SectionHeader id="work-title" title={t("portfolio.title")} intro={t("portfolio.description")} />
 
         <h3 className="eyebrow mt-16">{t("portfolio.clientTitle")}</h3>
-        <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[auto_auto]">
+        <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {clientWork.map((project, i) => (
             <ProjectCard
               key={project.id}
@@ -99,8 +99,9 @@ const Portfolio = () => {
               onOpen={open}
               onHover={onHover}
               featured={i === 0}
+              wide={i === 3}
               index={i}
-              className={i === 0 ? "md:col-span-2 lg:row-span-2" : ""}
+              className={i === 0 ? "md:col-span-2 lg:row-span-2" : i === 3 ? "md:col-span-2 lg:col-span-3" : ""}
             />
           ))}
         </div>

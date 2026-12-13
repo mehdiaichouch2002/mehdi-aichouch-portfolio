@@ -129,6 +129,7 @@ ${carharttIntegrations("left:330px;top:670px;width:750px")}`,
   edwin: () => device("edwin", "edwin-europe.com"),
   portfolio: () => device("portfolio", "mehdiaichouch.com"),
   cafea: () => device("cafea", "cafea-espresso.vercel.app"),
+  lunea: () => device("lunea", "luneahome.ma"),
   // Not deployed yet: no address in the window bar until they have one (set BISMILAH_HOST / TMDRIVE_HOST)
   bismilah: () => device("bismilah", process.env.BISMILAH_HOST || ""),
   tmdrive: () => device("tmdrive", process.env.TMDRIVE_HOST || ""),

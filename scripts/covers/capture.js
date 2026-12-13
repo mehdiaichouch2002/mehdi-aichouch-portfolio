@@ -21,6 +21,8 @@ const SITES = {
   edwin: { url: "https://edwin-europe.com/gb-en/men" },
   carhartt: { url: "https://b2b.carhartt-wip.com/" },
   cafea: { url: "https://cafea-espresso.vercel.app/" },
+  // Freelance Shopify store (Horizon theme), live since Dec 2026
+  lunea: { url: "https://luneahome.ma/" },
   // Client sites (Next.js). Point these at the live URLs once deployed; until then,
   // run each project's production build with \`npx next start -p <port>\`.
   bismilah: { url: process.env.BISMILAH_URL || "http://127.0.0.1:3101/" },

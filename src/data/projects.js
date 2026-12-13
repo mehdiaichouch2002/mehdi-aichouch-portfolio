@@ -17,6 +17,7 @@ import JobBotImg from "../assets/projects/job-bot.webp";
 import CafeaImg from "../assets/projects/cafea.webp";
 import BismilahImg from "../assets/projects/bismilah.webp";
 import TmDriveImg from "../assets/projects/tmdrive.webp";
+import LuneaImg from "../assets/projects/lunea.webp";
 
 const projects = [
   // Freelance client sites; not deployed yet, so the cards link to the (public) code
@@ -130,6 +131,7 @@ const projects = [
     title: "B2B Carhartt WIP",
     hosted: true,
     category: "commercial",
+    store: true, // a live store: hero "live stores" row, client store cards
     descriptionKey: "carhartt",
     slug: "carhartt-wip-b2b", // case study at /work/carhartt-wip-b2b (caseStudies.carhartt-wip-b2b in translations)
     receiptKey: "carhartt",
@@ -142,6 +144,7 @@ const projects = [
     title: "Anita",
     hosted: true,
     category: "commercial",
+    store: true,
     descriptionKey: "anita",
     slug: "anita", // case study at /work/anita (caseStudies.anita in translations)
     receiptKey: "anita",
@@ -154,10 +157,26 @@ const projects = [
     title: "Edwin",
     hosted: true,
     category: "commercial",
+    store: true,
     descriptionKey: "edwin",
     slug: "edwin-europe", // case study at /work/edwin-europe (caseStudies.edwin-europe in translations)
     receiptKey: "edwin",
     tech: ["Magento 2.4", "PHP 8", "Adyen"],
+  },
+  {
+    id: 19,
+    src: LuneaImg,
+    // Freelance client store (his Shopify store), live since Dec 2026. Freelance, so it
+    // stays out of the JSON-LD like the other client work
+    href: "https://luneahome.ma",
+    title: "Lunéa Home",
+    hosted: true,
+    category: "freelance",
+    store: true,
+    descriptionKey: "lunea",
+    slug: "lunea-home", // case study at /work/lunea-home (caseStudies.lunea-home in translations)
+    receiptKey: "lunea",
+    tech: ["Shopify", "Horizon theme", "Liquid", "FR / AR (RTL) / EN"],
   },
   {
     id: 6,

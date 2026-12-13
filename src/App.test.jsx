@@ -349,7 +349,7 @@ describe("Skills as evidence", () => {
 
     const tool = screen.getByRole("button", { name: /^shopify/i });
     expect(tool).toHaveAttribute("aria-pressed", "false");
-    expect(tool).toHaveAccessibleDescription(/used in: freelance work/i);
+    expect(tool).toHaveAccessibleDescription(/used in: lunéa home\s*, freelance work/i);
     fireEvent.click(tool);
     expect(tool).toHaveAttribute("aria-pressed", "true");
 
@@ -440,12 +440,32 @@ describe("Hero deck", () => {
     expect(within(deck).getByRole("link", { name: /Open the case study/ })).toHaveAttribute("href", "/work/carhartt-wip-b2b");
 
     fireEvent.click(within(deck).getByRole("button", { name: "Next project" }));
-    expect(within(deck).getByText("Anita")).toBeInTheDocument();
-    expect(within(deck).getByRole("link", { name: /Open the case study/ })).toHaveAttribute("href", "/work/anita");
+    expect(within(deck).getByText("Lunéa Home")).toBeInTheDocument();
+    expect(within(deck).getByRole("link", { name: /Open the case study/ })).toHaveAttribute("href", "/work/lunea-home");
 
     fireEvent.click(within(deck).getByRole("button", { name: "Previous project" }));
     fireEvent.click(within(deck).getByRole("button", { name: "Previous project" }));
-    expect(within(deck).getByText("CAFEA Espresso")).toBeInTheDocument();
+    expect(within(deck).getByText("Edwin")).toBeInTheDocument();
+  });
+});
+
+describe("Lunéa Home", () => {
+  test("is a live store everywhere: hero row, store card with its own receipt, case study", async () => {
+    render(<App />);
+    const hero = document.getElementById("home");
+    expect(within(hero).getByRole("link", { name: /Lunéa Home/ })).toHaveAttribute("href", "https://luneahome.ma");
+
+    const work = document.getElementById("portfolio");
+    const card = within(work).getByRole("heading", { level: 4, name: "Lunéa Home" }).closest("article");
+    expect(within(card).getByRole("link", { name: /case study\s*: Lunéa Home/i })).toHaveAttribute("href", "/work/lunea-home");
+    // Its receipt has its own total, not the shared figure of the three Magento stores
+    expect(within(card).getAllByText("Accessibility, every page type").length).toBeGreaterThan(0);
+    expect(within(card).queryByText("Monthly users, all 3 stores")).toBeNull();
+
+    fireEvent.click(within(card).getByRole("link", { name: /case study\s*: Lunéa Home/i }));
+    const dialog = await screen.findByRole("dialog", { name: "Lunéa Home" });
+    expect(within(dialog).getByText(/Live at luneahome.ma since December 2026/)).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/work/lunea-home");
   });
 });
 

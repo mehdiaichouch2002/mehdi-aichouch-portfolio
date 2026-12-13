@@ -5,15 +5,15 @@
 // resume or the project says.
 const SKILL_USES = {
   // E-commerce
-  Shopify: { entries: ["freelance"] },
-  Liquid: { entries: ["freelance"] },
-  "Horizon theme": { entries: ["freelance"] },
+  Shopify: { projects: [19], entries: ["freelance"] },
+  Liquid: { projects: [19], entries: ["freelance"] },
+  "Horizon theme": { projects: [19], entries: ["freelance"] },
   "Magento 2 / Adobe Commerce": { projects: [3, 4, 5, 9, 10], entries: ["morocommerce"] },
   "Hyvä Theme": { entries: ["morocommerce"] },
   Bagisto: { entries: ["freelance"] },
   "Adyen / Apple Pay": { projects: [5], entries: ["morocommerce"] },
   PayPal: { entries: ["freelance"] },
-  "Multilingual and RTL stores": { projects: [17, 18], entries: ["freelance"] },
+  "Multilingual and RTL stores": { projects: [19, 17, 18], entries: ["freelance"] },
   // Backend
   "PHP 8": { projects: [3, 4, 5], entries: ["morocommerce", "freelance"] },
   Laravel: { projects: [2], entries: ["freelance", "laravel-internship"] },
@@ -29,7 +29,7 @@ const SKILL_USES = {
   "Tailwind CSS": { projects: [17, 18, 16, 14, 12, 6], entries: ["morocommerce", "laravel-internship", "freelance"] },
   "Knockout.js": { entries: ["morocommerce"] },
   "HTML5 / CSS3": { projects: [6, 16], entries: ["ofppt"] },
-  "Responsive design": { projects: [17, 18, 6], entries: ["freelance"] },
+  "Responsive design": { projects: [19, 17, 18, 6], entries: ["freelance"] },
   // APIs and auth
   "REST API design": { projects: [3], entries: ["morocommerce", "laravel-internship"] },
   "OAuth2 / JWT": { projects: [3], entries: ["morocommerce"] },

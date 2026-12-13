@@ -98,11 +98,13 @@ const MediaImage = ({ src, srcTall, alt, parallax }) => {
 
 // The whole card opens the case study (a stretched button covers it);
 // the external link sits above that layer so it stays independently clickable.
-const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, className = "" }) => {
+// wide: a full-row card (image beside the text from lg), for a store that would
+// otherwise sit alone under the bento
+const ProjectCard = ({ project, onOpen, onHover, featured = false, wide = false, index = 0, className = "" }) => {
   const { t, lang } = useLanguage();
   // Spotlight only: a spring tilt trailed the pointer and made big cards feel heavy
   const { glow, handlers } = usePointerCard();
-  const isClient = project.category === "commercial";
+  const isClient = !!project.store;
   // Client stores and other hosted projects link to the live site, the rest to GitHub
   const isLive = isClient || project.hosted;
   const cta = isClient ? t("portfolio.caseStudy") : t("portfolio.details");
@@ -127,18 +129,18 @@ const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, cl
       {...handlers}
       {...hover}
       data-uses={projectUses(project.id)}
-      className={`card spotlight group flex flex-col overflow-hidden transition-colors duration-fast ease-out hover:border-line-strong ${className}`}
+      className={`card spotlight group flex flex-col overflow-hidden transition-colors duration-fast ease-out hover:border-line-strong ${wide ? "lg:flex-row" : ""} ${className}`}
     >
       <span ref={glow} className="spot-glow" aria-hidden="true" />
       <m.div
         layoutId={`media-${project.id}`}
-        className={`relative overflow-hidden border-b border-line bg-surface-2 ${featured ? "aspect-[1200/630] lg:aspect-auto lg:flex-1" : "aspect-[1200/630]"}`}
+        className={`relative overflow-hidden border-b border-line bg-surface-2 ${featured ? "aspect-[1200/630] lg:aspect-auto lg:flex-1" : wide ? "aspect-[1200/630] lg:w-[62%] lg:shrink-0 lg:border-b-0 lg:border-r" : "aspect-[1200/630]"}`}
       >
         <MediaImage src={project.src} srcTall={featured ? project.srcTall : undefined} alt={coverAlt(project, t)} parallax={isClient} />
         {project.receiptKey && <Receipt receiptKey={project.receiptKey} variant="overlay" />}
       </m.div>
 
-      <div className={`flex flex-col ${featured ? "p-6 md:p-8" : "p-5 md:p-6"}`}>
+      <div className={`flex flex-col ${featured ? "p-6 md:p-8" : wide ? "p-5 md:p-6 lg:flex-1 lg:justify-center lg:p-8" : "p-5 md:p-6"}`}>
         <div className="flex items-center justify-between gap-4">
           {isLive ? (
             <p className="inline-flex items-center gap-2 text-[0.85rem] text-live">
