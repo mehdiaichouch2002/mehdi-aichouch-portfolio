@@ -69,7 +69,7 @@ const MediaImage = ({ src, srcTall, alt, parallax }) => {
         initial={{ scale: rest + 0.14 }}
         whileInView={{ scale: rest }}
         viewport={inView}
-        transition={{ duration: DUR.slow * 1.6, ease: EASE }}
+        transition={{ duration: DUR.slow * 1.1, ease: EASE }}
       >
         <picture>
           {srcTall && <source media="(min-width: 1024px)" srcSet={srcTall} width="1200" height="1050" />}
@@ -80,7 +80,7 @@ const MediaImage = ({ src, srcTall, alt, parallax }) => {
             height="630"
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-slow ease-out group-hover:scale-[1.04]"
+            className="h-full w-full object-cover transition-transform duration-base ease-out group-hover:scale-[1.03]"
           />
         </picture>
       </m.div>
@@ -89,7 +89,7 @@ const MediaImage = ({ src, srcTall, alt, parallax }) => {
         initial={{ scaleY: 1 }}
         whileInView={{ scaleY: 0 }}
         viewport={inView}
-        transition={{ duration: DUR.slow * 1.2, ease: EASE, delay: 0.05 }}
+        transition={{ duration: DUR.slow * 0.8, ease: EASE, delay: 0.05 }}
         aria-hidden="true"
       />
     </div>
@@ -100,7 +100,8 @@ const MediaImage = ({ src, srcTall, alt, parallax }) => {
 // the external link sits above that layer so it stays independently clickable.
 const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, className = "" }) => {
   const { t, lang } = useLanguage();
-  const { handlers, style } = usePointerCard({ tilt: featured ? 2 : 4 });
+  // Spotlight only: a spring tilt trailed the pointer and made big cards feel heavy
+  const { handlers, style } = usePointerCard();
   const isClient = project.category === "commercial";
   // Client stores and other hosted projects link to the live site, the rest to GitHub
   const isLive = isClient || project.hosted;
@@ -110,7 +111,9 @@ const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, cl
   const hover = {
     onPointerMove: (e) => {
       handlers.onPointerMove(e);
-      onHover?.(e.target.closest("a") ? null : cta, e);
+      // Hidden over the card's own outside links; the case study link (data-case)
+      // covers the whole card, so it must not count, or the pill never shows
+      onHover?.(e.target.closest("a:not([data-case])") ? null : cta, e);
     },
     onPointerLeave: (e) => {
       handlers.onPointerLeave(e);
@@ -165,8 +168,10 @@ const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, cl
         >
           {project.title}
         </m.h4>
-        <p className={`mt-3 leading-[1.6] text-muted ${featured ? "max-w-[36rem]" : "line-clamp-3 text-[0.95rem]"}`}>
-          {t(`portfolio.projects.${project.descriptionKey}`)}
+        {/* The small client cards carry the case study's one-sentence summary, not
+            the long description: clamped, that one lost its key facts mid-sentence */}
+        <p className={`mt-3 leading-[1.6] text-muted ${featured ? "max-w-[36rem]" : project.slug ? "text-[0.95rem]" : "line-clamp-3 text-[0.95rem]"}`}>
+          {!featured && project.slug ? t(`caseStudies.${project.slug}.summary`) : t(`portfolio.projects.${project.descriptionKey}`)}
         </p>
         {project.receiptKey && <Receipt receiptKey={project.receiptKey} variant="inline" />}
         <TechList tech={project.tech} className="mt-5" />
@@ -175,7 +180,7 @@ const ProjectCard = ({ project, onOpen, onHover, featured = false, index = 0, cl
           project={project}
           lang={lang}
           onOpen={onOpen}
-          className="mt-5 self-start text-[0.95rem] font-semibold text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-fast group-hover:decoration-accent after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:after:cursor-none"
+          className="mt-5 self-start text-[0.95rem] font-semibold text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-fast group-hover:decoration-accent after:absolute after:inset-0 after:rounded-[inherit] after:content-['']"
         >
           {cta}
           <span className="sr-only">: {project.title}</span>

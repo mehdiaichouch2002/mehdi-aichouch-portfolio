@@ -431,3 +431,20 @@ describe("Command palette", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: /search the site/i })).not.toBeInTheDocument());
   });
 });
+
+describe("Hero deck", () => {
+  test("shows the real stores and steps through them with its buttons", () => {
+    render(<App />);
+    const deck = screen.getByRole("region", { name: "Work I've shipped" });
+    expect(within(deck).getByText("B2B Carhartt WIP")).toBeInTheDocument();
+    expect(within(deck).getByRole("link", { name: /Open the case study/ })).toHaveAttribute("href", "/work/carhartt-wip-b2b");
+
+    fireEvent.click(within(deck).getByRole("button", { name: "Next project" }));
+    expect(within(deck).getByText("Anita")).toBeInTheDocument();
+    expect(within(deck).getByRole("link", { name: /Open the case study/ })).toHaveAttribute("href", "/work/anita");
+
+    fireEvent.click(within(deck).getByRole("button", { name: "Previous project" }));
+    fireEvent.click(within(deck).getByRole("button", { name: "Previous project" }));
+    expect(within(deck).getByText("CAFEA Espresso")).toBeInTheDocument();
+  });
+});

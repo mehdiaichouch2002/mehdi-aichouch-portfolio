@@ -216,7 +216,7 @@
   background-repeat: no-repeat;
 }
 
-/* Hero aura: a grainy iridescent gradient field behind the stack */
+/* Hero aura: a grainy iridescent gradient field behind the deck of stores */
 .hero-aura {
   position: absolute;
   border-radius: 50%;
@@ -239,40 +239,6 @@
   opacity: 0.6;
 }
 
-/* Fluted glass: vertical ribs over the aura. Each 18px rib blurs what is behind it
-   and carries its own highlight and shadow, like reeded glass. */
-.fluted {
-  position: absolute;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
-  background:
-    repeating-linear-gradient(90deg,
-      rgb(255 255 255 / 0.07) 0,
-      rgb(255 255 255 / 0.015) 3px,
-      rgb(0 0 0 / 0) 9px,
-      rgb(0 0 0 / 0.22) 16px,
-      rgb(255 255 255 / 0.1) 18px);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), var(--shadow-panel);
-}
-/* Iridescent top edge, as if light catches the pane */
-.fluted::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background-image: var(--iris);
-  opacity: 0.7;
-}
-.fluted::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--grain);
-  opacity: 0.8;
-}
-
 /* Halftone screen over project covers and the portrait: monochrome and dotted at
    rest, full colour on hover. Touch screens keep the colour and a lighter screen. */
 .halftone {
@@ -289,20 +255,39 @@
   background-image: radial-gradient(circle at center, transparent 1.05px, rgb(var(--bg) / 0.38) 1.6px);
   background-size: 4px 4px;
   opacity: 0.22;
-  transition: opacity var(--dur-slow) var(--ease-out);
+  transition: opacity var(--dur-base) var(--ease-out);
 }
-.halftone img {
-  transition: filter var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+/* Grey through a saturation blend layer whose opacity fades on hover: animating
+   the image's own filter repainted the whole cover every frame and made the
+   hover stutter */
+.halftone {
+  isolation: isolate;
+}
+.halftone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgb(120 120 124);
+  mix-blend-mode: saturation;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.halftone::after {
+  z-index: 2;
+  will-change: opacity;
 }
 @media (hover: hover) and (pointer: fine) {
+  .halftone::before,
   .halftone::after { opacity: 1; }
-  .halftone img { filter: grayscale(1) contrast(1.05) brightness(0.88); }
+  .group:hover .halftone::before,
+  .group:focus-within .halftone::before,
+  .halftone:hover::before,
   .group:hover .halftone::after,
   .group:focus-within .halftone::after,
   .halftone:hover::after { opacity: 0; }
-  .group:hover .halftone img,
-  .group:focus-within .halftone img,
-  .halftone:hover img { filter: none; }
 }
 
 /* Delivery receipt on client cards (components/work/Receipt.jsx): thermal paper
@@ -726,308 +711,178 @@ html.lenis.lenis-stopped {
   to   { transform: none; }
 }
 
-/* Hero visual, "the stack" (components/hero/HeroVisual.jsx). Pure CSS 3D:
-   four glass layers (data → api → commerce → interface) and a request
-   travelling down through them. Only transform/opacity are animated. */
-@property --gap {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-
-.hs-root {
-  position: relative;
-  width: 100%;
-  height: 100%;
+/* Hero deck (components/hero/HeroDeck.jsx): the real stores as a deck of browser
+   windows in 3D, each with its phone version in front. A card's place in the
+   deck is --pos (0 = front), so a change is one transform transition. The scene
+   tilts toward the pointer (--px/--py, desktop) and tips back as the hero scrolls
+   away (--s); both are written by the component once per frame. */
+.deck {
   container-type: inline-size;
-  perspective: 240cqw;
+  /* Container units live in custom properties: the CSS minifier can't parse them inside calc() */
+  --step-x: 6.5cqw;
+  --step-y: -6.8cqw;
+  --lift: -6cqw;
 }
-.hs-halo {
-  position: absolute;
-  inset: 6%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(157 140 255 / 0.1), rgb(76 201 255 / 0.05) 55%, transparent);
+.deck-stage {
+  position: relative;
+  aspect-ratio: 10 / 8;
+  perspective: 1800px;
+  perspective-origin: 30% 35%;
 }
-.hs-scene {
-  /* --s: how far the hero has scrolled away (0 → 1); the stack spreads and tips as it leaves */
-  --gap: calc(11cqw + var(--s, 0) * 5cqw);
-  --rx: calc(56deg - var(--py, 0) * 6deg + var(--s, 0) * 8deg);
-  --rz: calc(-42deg + var(--px, 0) * 8deg);
+.deck-scene {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: translateX(-9cqw) rotateX(var(--rx)) rotateZ(var(--rz)) translateZ(calc(var(--gap) * -1.5));
-  transition: transform var(--dur-slow) var(--ease-out), --gap var(--dur-base) var(--ease-out);
+  transform:
+    translateY(calc(var(--s, 0) * var(--lift)))
+    rotateX(calc(7deg + var(--s, 0) * 16deg - var(--py, 0) * 3deg))
+    rotateY(calc(-13deg + var(--px, 0) * 5deg));
 }
-.hs-root.is-open .hs-scene {
-  --gap: calc(14cqw + var(--s, 0) * 5cqw);
-}
-.hs-ground {
-  position: absolute;
-  inset: 10%;
-  border-radius: 50%;
-  transform: translateZ(calc(var(--gap) * -0.7));
-  /* Dot-matrix floor: a halftone disc that thins out toward the rim */
-  background:
-    radial-gradient(circle, rgb(76 201 255 / 0.55) 0.5cqw, transparent 0.65cqw) 0 0 / 2.4cqw 2.4cqw,
-    radial-gradient(closest-side, rgb(76 201 255 / 0.1), transparent);
-  -webkit-mask-image: radial-gradient(closest-side, #000 15%, rgb(0 0 0 / 0.35) 55%, transparent);
-  mask-image: radial-gradient(closest-side, #000 15%, rgb(0 0 0 / 0.35) 55%, transparent);
-}
-.hs-layer {
-  position: absolute;
-  inset: 24%;
-  transform-style: preserve-3d;
-  transform: translateZ(calc(var(--i) * var(--gap)));
-}
-.hs-plate {
-  position: absolute;
-  inset: 0;
-  border-radius: 2.8cqw;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(150deg, rgb(30 32 40 / 0.82), rgb(13 14 18 / 0.78)) padding-box,
-    conic-gradient(from 210deg, rgb(76 201 255 / 0.6), rgb(157 140 255 / 0.35), rgb(255 184 230 / 0.3), rgb(159 245 220 / 0.4), rgb(76 201 255 / 0.6)) border-box;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-  animation: hs-in var(--dur-slow) var(--ease-out) both;
-  animation-delay: calc(120ms + var(--i) * 110ms);
-}
-/* The slab's underside, a little below the plate: reads as the thickness of the glass */
-.hs-edge {
-  position: absolute;
-  inset: 0;
-  border-radius: 2.8cqw;
-  transform: translateZ(-1.3cqw);
-  background: rgb(7 8 11 / 0.92);
-  border: 1px solid rgb(255 255 255 / 0.07);
-  animation: hs-fade var(--dur-slow) var(--ease-out) both;
-  animation-delay: calc(420ms + var(--i) * 110ms);
-}
-/* Holographic sheen: a band of colour that slides across the glass with the pointer.
-   It only moves when the visitor does (background-position from --px/--py). */
-.hs-sheen {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(118deg, transparent 32%, rgb(76 201 255 / 0.13) 43%, rgb(157 140 255 / 0.15) 50%, rgb(255 184 230 / 0.1) 56%, rgb(159 245 220 / 0.08) 61%, transparent 70%);
-  background-size: 320% 320%;
-  background-position: calc(50% + var(--px, 0) * 38%) calc(50% + var(--py, 0) * 38%);
-  mix-blend-mode: screen;
-}
-.hs-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.hs-line { fill: none; stroke: rgb(237 237 239 / 0.3); stroke-width: 0.9; }
-.hs-fill { fill: rgb(237 237 239 / 0.07); }
-.hs-bar { fill: rgb(237 237 239 / 0.36); }
-.hs-accent { fill: rgb(var(--accent)); }
-.hs-text {
-  font: 400 5.4px "Geist Mono", ui-monospace, monospace;
-  fill: rgb(237 237 239 / 0.55);
-}
-.hs-ping {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  border: 1px solid rgb(var(--accent) / 0.9);
-  box-shadow: 0 0 5cqw rgb(var(--accent) / 0.22), inset 0 0 4cqw rgb(var(--accent) / 0.12);
-  opacity: 0;
-  animation: hs-ping 6s linear infinite;
-  animation-delay: calc(1.3s + (3 - var(--i)) * 0.9s);
-}
-/* Lit layer: hovering a phrase of the hero subline (Home.jsx, data-layer) lights the
-   layer it names. Opacity only; no script, the link is :has() on the hero. */
-.hs-lit {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  border: 1px solid rgb(var(--accent));
-  box-shadow: 0 0 6cqw rgb(var(--accent) / 0.3), inset 0 0 5cqw rgb(var(--accent) / 0.16);
-  opacity: 0;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-#home:has(.hero-layer[data-layer="interface"]:hover) .hs-layer[data-layer="interface"] .hs-lit,
-#home:has(.hero-layer[data-layer="commerce"]:hover) .hs-layer[data-layer="commerce"] .hs-lit,
-#home:has(.hero-layer[data-layer="api"]:hover) .hs-layer[data-layer="api"] .hs-lit,
-#home:has(.hero-layer[data-layer="data"]:hover) .hs-layer[data-layer="data"] .hs-lit {
-  opacity: 1;
-}
-#home:has(.hero-layer[data-layer="interface"]:hover) .hs-layer[data-layer="interface"] .hs-label,
-#home:has(.hero-layer[data-layer="commerce"]:hover) .hs-layer[data-layer="commerce"] .hs-label,
-#home:has(.hero-layer[data-layer="api"]:hover) .hs-layer[data-layer="api"] .hs-label,
-#home:has(.hero-layer[data-layer="data"]:hover) .hs-layer[data-layer="data"] .hs-label {
-  color: rgb(var(--accent));
-}
-
-/* The subline's layer phrases: a shade brighter than the sentence around them, and
-   on a mouse a dotted underline (the "hover me" convention, not a link) */
-.hero-layer {
-  color: rgb(var(--text) / 0.9);
-}
-@media (hover: hover) and (pointer: fine) {
-  .hero-layer {
-    text-decoration: underline dotted 1px;
-    text-decoration-color: rgb(var(--text) / 0.3);
-    text-underline-offset: 0.22em;
-  }
-  .hero-layer:hover {
-    text-decoration-color: rgb(var(--accent) / 0.8);
-  }
-}
-
-.hs-label {
-  position: absolute;
-  left: 100%;
-  top: 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  transform-origin: 0 50%;
-  transform: rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) translate(1.5cqw, -50%);
-  transition: transform var(--dur-slow) var(--ease-out);
-  font: 400 11px/1 "Geist Mono", ui-monospace, monospace;
-  letter-spacing: 0.08em;
-  color: rgb(var(--muted));
-  white-space: nowrap;
-  animation: hs-fade var(--dur-base) var(--ease-out) both;
-  animation-delay: calc(700ms + var(--i) * 110ms);
-}
-.hs-label::before {
-  content: "";
-  width: 3.5cqw;
-  height: 1px;
-  background: rgb(var(--border-strong));
-}
-.hs-beam {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 2px;
-  margin-left: -1px;
-  height: calc(var(--gap) * 3);
-  transform-origin: 50% 0;
-  transform: translateZ(calc(var(--gap) * 3)) rotateZ(calc(var(--rz) * -1)) rotateX(-90deg);
-  transition: transform var(--dur-slow) var(--ease-out);
-  background: linear-gradient(rgb(var(--accent) / 0), rgb(var(--accent) / 0.3) 15%, rgb(var(--accent) / 0.3) 85%, rgb(var(--accent) / 0));
-  animation: hs-fade var(--dur-base) var(--ease-out) 900ms both;
-}
-.hs-packet {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 1.8cqw;
-  height: 1.8cqw;
-  margin: -0.9cqw 0 0 -0.9cqw;
-  border-radius: 50%;
-  background: rgb(var(--accent));
-  box-shadow: 0 0 2.5cqw 0.5cqw rgb(var(--accent) / 0.5);
-  opacity: 0;
-  animation: hs-packet 6s linear 1.4s infinite;
-}
-/* Off screen (HeroVisual adds .is-paused): nothing in the stack ticks */
-.hs-root.is-paused,
-.hs-root.is-paused * {
-  animation-play-state: paused !important;
-}
-
-/* Labels on phones (the stack sits under the copy, with room beside it) and from
-   xl; between, the stack is behind the copy or the labels would run off screen */
-@media (min-width: 768px) and (max-width: 1279px) {
-  .hs-label { display: none; }
-}
-@media (max-width: 767px) {
-  .hs-scene {
-    transform: translateX(-18cqw) rotateX(var(--rx)) rotateZ(var(--rz)) translateZ(calc(var(--gap) * -1.5));
-  }
-  .hs-label { font-size: 10px; }
-  .hs-trace { display: none; }
-}
-@media (max-width: 380px) {
-  .hs-scene {
-    transform: translateX(-25cqw) rotateX(var(--rx)) rotateZ(var(--rz)) translateZ(calc(var(--gap) * -1.5));
-  }
-}
-/* The phone's trace log, top left of the visual: one line per layer as it's reached */
-.hs-log {
+.deck-card {
+  --k: calc(1 + var(--open-k, 0));
   position: absolute;
   left: 3%;
-  top: 2%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: 400 10px/1.7 "Geist Mono", ui-monospace, monospace;
-  color: rgb(var(--accent));
-  pointer-events: none;
+  bottom: 12%;
+  width: 76%;
+  transform-style: preserve-3d;
+  transform: translate3d(calc(var(--pos) * var(--k) * var(--step-x)), calc(var(--pos) * var(--k) * var(--step-y)), calc(var(--pos) * var(--k) * -70px));
+  opacity: calc(1 - var(--pos) * 0.16);
+  cursor: pointer;
+  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
 }
-.hs-log li {
-  opacity: 0;
+/* Hovering the deck fans it out a little, to show what is behind */
+.deck[data-open] .deck-card {
+  --open-k: 0.22;
 }
-.hs-log li span {
-  color: rgb(var(--muted));
+.deck-window {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(6px, 1.3cqw, 12px);
+  border: 1px solid rgb(var(--border-strong));
+  background: rgb(var(--surface));
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.75);
 }
-.hs-log[data-trace] li {
-  animation: hs-trace-in var(--dur-base) var(--ease-out) both;
-  animation-delay: calc(var(--n) * 0.9s);
-}
-
-/* "Trace a request" (HeroVisual.jsx): one packet down the stack, each layer
-   pinging as it passes and noting what it does. Layer i is reached at
-   (3 - i) × 0.9s; the loop's own packet and pings step aside meanwhile. */
-.hs-trace {
+/* Cards further back sit in the page's shadow */
+.deck-window::after {
+  content: "";
   position: absolute;
-  left: calc(3.5cqw + 0.6em);
-  top: calc(100% + 0.5em);
-  letter-spacing: 0.02em;
-  color: rgb(var(--accent));
+  inset: 0;
+  pointer-events: none;
+  background: rgb(var(--bg));
+  opacity: calc(var(--pos) * 0.2);
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.deck-bar {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  height: clamp(18px, 3.6cqw, 28px);
+  padding: 0 1.6cqw;
+  border-bottom: 1px solid rgb(var(--border));
+  background: rgb(var(--surface-2));
+}
+.deck-dots {
+  display: flex;
+  gap: 0.8cqw;
+}
+.deck-dots i {
+  width: clamp(5px, 0.95cqw, 8px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(var(--border-strong));
+}
+.deck-url {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 64%;
+  margin: 0 auto;
+  padding: 0 1.4cqw;
+  border-radius: 999px;
+  background: rgb(var(--bg) / 0.6);
+  color: rgb(var(--muted));
+  font: 400 clamp(8px, 1.55cqw, 11px) / 1 "Geist Mono", ui-monospace, monospace;
+  white-space: nowrap;
+}
+.deck-live {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: rgb(var(--live));
+}
+.deck-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}
+/* The phone version, standing in front of the window: only the front card shows it */
+.deck-phone {
+  position: absolute;
+  right: -6%;
+  bottom: -12%;
+  width: 21%;
+  height: auto;
+  aspect-ratio: 1 / 2;
+  object-fit: cover;
+  object-position: top;
+  border-radius: clamp(8px, 2.3cqw, 18px);
+  border: clamp(3px, 0.7cqw, 5px) solid #0d0d0f;
+  box-shadow: 0 0 0 1px rgb(var(--border-strong)), 0 24px 40px -12px rgb(0 0 0 / 0.75);
+  transform: translateZ(50px);
   opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
 }
-.hs-root[data-trace] .hs-packet {
-  animation: hs-trace-packet 3s linear both;
+.deck-card[data-front] .deck-phone {
+  opacity: 1;
+  transition-delay: 200ms, 0ms;
 }
-.hs-root[data-trace] .hs-ping {
-  animation: hs-trace-ping 3s linear both;
-  animation-delay: calc((3 - var(--i)) * 0.9s);
+.deck[data-open] .deck-card[data-front] .deck-phone {
+  transform: translateZ(90px) translateY(-3%);
 }
-.hs-root[data-trace] .hs-trace {
-  animation: hs-trace-in var(--dur-base) var(--ease-out) both;
-  animation-delay: calc((3 - var(--i)) * 0.9s);
+.deck-caption {
+  position: relative;
+  margin-top: clamp(0.75rem, 2.5cqw, 1.5rem);
+  padding-top: 1rem;
+  border-top: 1px solid rgb(var(--border));
 }
-@keyframes hs-trace-packet {
-  0%       { transform: translateY(0); opacity: 0; }
-  4%       { opacity: 1; }
-  90%      { transform: translateY(calc(var(--gap) * 3)); opacity: 1; }
-  100%     { transform: translateY(calc(var(--gap) * 3)); opacity: 0; }
+.deck-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: rgb(var(--muted));
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
-@keyframes hs-trace-ping {
-  0%       { opacity: 0; }
-  3%       { opacity: 1; }
-  30%, 100% { opacity: 0; }
+.deck-btn:hover {
+  color: rgb(var(--text));
+  background: rgb(var(--surface-2));
 }
-@keyframes hs-trace-in {
-  from { opacity: 0; transform: translateX(-0.4em); }
-  to   { opacity: 1; transform: none; }
+/* The deck's clock: the caption's top rule fills in the accent, then the next store
+   comes forward (HeroDeck listens for animationend) */
+.deck-track {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  overflow: hidden;
 }
-
-@keyframes hs-in {
-  from { transform: translateZ(calc(var(--i) * var(--gap) * -1)); opacity: 0; }
-  to   { transform: none; opacity: 1; }
+.deck-progress {
+  display: block;
+  height: 100%;
+  background: rgb(var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
 }
-@keyframes hs-fade {
-  from { opacity: 0; }
+.deck-progress.is-on {
+  animation: deck-clock 5.5s linear forwards;
 }
-@keyframes hs-ping {
-  0%, 100% { opacity: 0; }
-  4%       { opacity: 1; }
-  22%      { opacity: 0; }
-}
-@keyframes hs-packet {
-  0%       { transform: translateY(0); opacity: 0; }
-  4%       { opacity: 1; }
-  45%      { transform: translateY(calc(var(--gap) * 3)); opacity: 1; }
-  50%, 100% { transform: translateY(calc(var(--gap) * 3)); opacity: 0; }
+@keyframes deck-clock {
+  to { transform: scaleX(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

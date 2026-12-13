@@ -204,7 +204,7 @@ const Contact = () => {
   return (
     <section id="contact" aria-labelledby="contact-title" className="section relative isolate overflow-x-clip">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(ellipse_50%_60%_at_20%_0%,rgb(var(--accent)/0.08),transparent)]" aria-hidden="true" />
-      <div className="page grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+      <div className="page grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] xl:gap-16">
         <div>
           <SectionHeader id="contact-title" title={t("contact.title")} intro={t("contact.subtitle")} />
 
@@ -273,7 +273,7 @@ const Contact = () => {
                 {t("contact.stepOf").replace("{n}", step + 1)}
               </p>
 
-              <div className="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_14rem]">
+              <div className="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_12rem]">
                 <div className="min-w-0 overflow-hidden">
                   <AnimatePresence mode="wait" initial={false} custom={dir}>
                     <m.fieldset

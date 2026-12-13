@@ -14,7 +14,7 @@ const ProjectRow = ({ project, onOpen, onHover }) => {
   const kind = t(`portfolio.kind.${project.category}`);
 
   const hover = {
-    onPointerMove: (e) => onHover?.(e.target.closest("a") ? null : cta, e),
+    onPointerMove: (e) => onHover?.(e.target.closest("a:not([data-case])") ? null : cta, e),
     onPointerLeave: (e) => onHover?.(null, e),
   };
 
@@ -82,7 +82,7 @@ const ProjectRow = ({ project, onOpen, onHover }) => {
           project={project}
           lang={lang}
           onOpen={onOpen}
-          className="text-[0.95rem] font-semibold text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-fast group-hover:decoration-accent after:absolute after:inset-0 after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:after:cursor-none"
+          className="text-[0.95rem] font-semibold text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-fast group-hover:decoration-accent after:absolute after:inset-0 after:content-['']"
         >
           {cta}
           <span className="sr-only">: {project.title}</span>

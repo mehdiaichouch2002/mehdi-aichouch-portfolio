@@ -22,7 +22,7 @@ const translations = {
     home: {
       headline: ["Shopify\u00A0& Magento developer.", "From the database to the checkout."], // "&" never starts a line
       eyebrow: "Mehdi Aichouch, based in Fès, Morocco",
-      // One phrase per layer of the stack, top to bottom: hovering a phrase lights its layer
+      // What he builds, from the storefront down to the data: the phrases are a shade brighter
       subline: [
         { layer: "interface", text: "React and Liquid storefronts" },
         ", ",
@@ -39,15 +39,23 @@ const translations = {
       availability: "Available now for remote, hybrid or on-site work.",
       liveStores: "Live stores I've worked on",
       visualAlt: "The layers of a web app: interface, commerce, API and data",
-      stack: { interface: "interface", commerce: "commerce", api: "api", data: "data" },
-      // "Trace a request" under the stack (HeroVisual.jsx): what each layer does
-      trace: {
-        button: "Trace a request",
-        done: "Request traced:",
-        interface: "Varnish cache miss",
-        commerce: "Cart and tiered prices",
-        api: "REST GET /V1/products",
-        data: "Elasticsearch, then MySQL",
+      // The deck of real stores in the hero (HeroDeck.jsx). Proof lines from the resume only
+      deck: {
+        label: "Work I've shipped",
+        roledescription: "slideshow",
+        prev: "Previous project",
+        next: "Next project",
+        pause: "Pause the slideshow",
+        play: "Play the slideshow",
+        open: "Open the case study",
+        desktopAlt: "The {title} website on a computer",
+        phoneAlt: "The {title} website on a phone",
+        proof: {
+          "carhartt-wip-b2b": "Magento 2 wholesale store for retail partners: Entra ID sign-in and a REST API to the brand's asset system.",
+          anita: "Magento 2 store of the German lingerie brand: features built and maintained end to end.",
+          "edwin-europe": "Magento 2 store of the Japanese denim brand in Europe: Apple Pay on Adyen at the checkout.",
+          "cafea-espresso": "Concept site for a Moroccan coffee importer, one scroll from the farm to the cup, in Next.js and Three.js.",
+        },
       },
     },
     about: {
@@ -503,14 +511,22 @@ const translations = {
       availability: "Disponible dès maintenant, en télétravail, hybride ou sur site.",
       liveStores: "Boutiques en ligne sur lesquelles j'ai travaillé",
       visualAlt: "Les couches d'une application web : interface, e-commerce, API et données",
-      stack: { interface: "interface", commerce: "e-commerce", api: "api", data: "données" },
-      trace: {
-        button: "Suivre une requête",
-        done: "Requête suivie :",
-        interface: "Absente du cache Varnish",
-        commerce: "Panier et prix par palier",
-        api: "REST GET /V1/products",
-        data: "Elasticsearch, puis MySQL",
+      deck: {
+        label: "Projets livrés",
+        roledescription: "diaporama",
+        prev: "Projet précédent",
+        next: "Projet suivant",
+        pause: "Mettre le diaporama en pause",
+        play: "Lancer le diaporama",
+        open: "Ouvrir l'étude de cas",
+        desktopAlt: "Le site {title} sur ordinateur",
+        phoneAlt: "Le site {title} sur téléphone",
+        proof: {
+          "carhartt-wip-b2b": "Boutique de gros Magento 2 pour les revendeurs : connexion Entra ID et API REST vers le système de ressources numériques de la marque.",
+          anita: "Boutique Magento 2 de la marque allemande de lingerie : fonctionnalités développées et maintenues de bout en bout.",
+          "edwin-europe": "Boutique Magento 2 de la marque de denim japonaise en Europe : Apple Pay sur Adyen au paiement.",
+          "cafea-espresso": "Site conceptuel pour un importateur de café marocain, un seul défilement de la ferme à la tasse, en Next.js et Three.js.",
+        },
       },
     },
     about: {
