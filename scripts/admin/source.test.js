@@ -75,6 +75,16 @@ test("insert and remove items in multi-line and one-line lists", () => {
   assert.match(out, /tags: \["a", "b", "c"\]/);
 });
 
+test("a file with CRLF line endings keeps them", () => {
+  const crlf = SAMPLE.replace(/\n/g, "\r\n");
+  const out = applyEdits(crlf, "content", [
+    { op: "insert", path: ["en", "points"], value: "Fourth" },
+    { op: "insert", path: ["en", "points"], index: 0, value: "Zero" },
+    { op: "remove", path: ["en", "points", 2] },
+  ]);
+  assert.doesNotMatch(out.replace(/\r\n/g, ""), /\n/);
+});
+
 test("refuses edits it can't make safely", () => {
   assert.throws(() => applyEdits(SAMPLE, "content", [{ op: "set", path: ["en", "img"], value: "x" }]), /not a plain value/);
   assert.throws(() => applyEdits(SAMPLE, "content", [{ op: "set", path: ["en", "nope"], value: "x" }]), /No value/);

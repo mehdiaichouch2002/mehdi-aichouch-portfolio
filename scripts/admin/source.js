@@ -129,13 +129,15 @@ const applyOne = (code, name, edit) => {
     const text = quote(edit.value ?? "");
     if (!items.length) return splice(code, arr.start + 1, arr.end - 1, text);
     const multiline = code.slice(arr.start, arr.end).includes("\n");
+    // The file's own line ending (a Windows checkout with autocrlf has CRLF)
+    const eol = code.includes("\r\n") ? "\r\n" : "\n";
     if (index < items.length) {
       const at = items[index].start;
-      const sep = multiline ? ",\n" + indentAt(code, at) : ", ";
+      const sep = multiline ? "," + eol + indentAt(code, at) : ", ";
       return splice(code, at, at, text + sep);
     }
     const last = items[items.length - 1];
-    const sep = multiline ? ",\n" + indentAt(code, last.start) : ", ";
+    const sep = multiline ? "," + eol + indentAt(code, last.start) : ", ";
     return splice(code, last.end, last.end, sep + text);
   }
   if (edit.op === "remove") {
