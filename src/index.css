@@ -565,6 +565,9 @@ section[tabindex="-1"]:focus {
   text-align: center;
   color: rgb(var(--text));
 }
+.flap-half::before {
+  content: attr(data-c);
+}
 .flap-half {
   position: absolute;
   inset: 0;

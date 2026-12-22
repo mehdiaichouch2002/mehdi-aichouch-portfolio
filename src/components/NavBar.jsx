@@ -43,13 +43,15 @@ const Wordmark = ({ lang }) => (
 // the new letter. The flip waits out the language crossfade (a view transition of
 // DUR.base): while it runs the page shows snapshots, so a flip inside it is never seen.
 // Motion drives the leaves (inline style each frame) rather than CSS keyframes, which
-// Chrome could leave painted at their first keyframe here.
+// Chrome could leave painted at their first keyframe here. The letters are CSS
+// generated content (data-c), not text: accessibility checkers read DOM text even
+// under aria-hidden, and four half-letters ("FFRR") didn't match the link's name.
 const FALL = { duration: 0.17, ease: [0.55, 0, 1, 0.45] };
 const LAND = { duration: 0.23, ease: EASE };
 const FlapTile = ({ from, to, n, moving, delay }) => (
   <span className="flap" style={{ "--fd": `${delay * 1000}ms` }}>
-    <span className="flap-half flap-top">{to}</span>
-    <span className="flap-half flap-bottom">{moving ? from : to}</span>
+    <span className="flap-half flap-top" data-c={to} />
+    <span className="flap-half flap-bottom" data-c={moving ? from : to} />
     {moving && (
       <>
         <m.span
@@ -58,18 +60,16 @@ const FlapTile = ({ from, to, n, moving, delay }) => (
           initial={{ rotateX: 0 }}
           animate={{ rotateX: -90 }}
           transition={{ ...FALL, delay: DUR.base + delay }}
-        >
-          {from}
-        </m.span>
+          data-c={from}
+        />
         <m.span
           key={`land-${n}`}
           className="flap-half flap-bottom"
           initial={{ rotateX: 90 }}
           animate={{ rotateX: 0 }}
           transition={{ ...LAND, delay: DUR.base + delay + FALL.duration }}
-        >
-          {to}
-        </m.span>
+          data-c={to}
+        />
       </>
     )}
   </span>
