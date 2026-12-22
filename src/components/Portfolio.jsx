@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import projects from "../data/projects";
 import { pageTitle, useLanguage } from "../context/LanguageContext";
@@ -34,7 +34,9 @@ const Portfolio = () => {
     (project, trigger) => {
       pill.current?.show(null);
       triggerRef.current = trigger;
-      setSelected(project);
+      // A transition: React renders the dialog in slices between frames instead of
+      // one long task inside the click (a long frame on phones)
+      startTransition(() => setSelected(project));
       if (project.slug && slugFromPath(window.location.pathname) !== project.slug) {
         window.history.pushState(null, "", caseStudyPath(lang, project.slug));
         pushedRef.current = true;

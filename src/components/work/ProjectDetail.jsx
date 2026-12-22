@@ -119,7 +119,7 @@ const ProjectDetail = ({ project, onClose }) => {
           </m.div>
         ) : (
           <m.div layoutId={`media-${project.id}`} className="relative aspect-[1200/630] overflow-hidden border-b border-line bg-surface">
-            <img src={project.src} alt={coverAlt(project, t)} width="1200" height="630" className="h-full w-full object-cover" />
+            <img src={project.src} alt={coverAlt(project, t)} width="1200" height="630" decoding="async" className="h-full w-full object-cover" />
           </m.div>
         )}
 

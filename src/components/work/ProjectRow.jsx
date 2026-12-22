@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { m } from "motion/react";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { useLanguage } from "../../context/LanguageContext";
@@ -92,4 +93,6 @@ const ProjectRow = ({ project, onOpen, onHover }) => {
   );
 };
 
-export default ProjectRow;
+// Memoized: opening a case study re-renders Portfolio, and re-rendering every
+// card with it made the click a long frame on phones (its props are stable)
+export default memo(ProjectRow);

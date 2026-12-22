@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import SectionHeader from "./common/SectionHeader";
 import projects from "../data/projects";
@@ -49,22 +49,19 @@ const useIdleIcons = () => {
 };
 
 // While a tool is hovered, focused or tapped, everything on the page that isn't
-// evidence for it dims (projects and timeline entries carry data-uses). One rule
-// per tool, generated from the data, so hover needs no state. :has() can't be
-// nested, hence [data-on] for taps. Attached once after mount as a constructed
-// stylesheet: nothing to hydrate, and a browser (or jsdom) that can't parse it
-// just goes without.
+// evidence for it dims (projects and timeline entries carry data-uses). The open
+// tool is written to <main data-dim="tok">, and one attribute rule per tool does
+// the dimming. (It used to be one main:has(...) rule per tool: every :hover change
+// anywhere in main, like content scrolling under a still mouse, re-ran all of them
+// and restyled the page, ~20 ms a frame.) The rules are attached after mount as a
+// constructed stylesheet: nothing to hydrate, and jsdom just goes without.
 // Hover only counts on devices that really hover: a phone keeps :hover on the
 // last thing tapped, which would hold the dimming after a second tap.
 const DIM = "{opacity:.35!important}";
 const tokens = Object.keys(SKILL_USES).map(skillToken);
-const DIM_CSS =
-  tokens
-    .map((tok) => `main:has(.skill[data-skill="${tok}"][data-on],.skill[data-skill="${tok}"] :focus-visible) [data-uses]:not([data-uses~="${tok}"])${DIM}`)
-    .join("") +
-  `@media (hover:hover){${tokens
-    .map((tok) => `main:has(.skill[data-skill="${tok}"]:hover) [data-uses]:not([data-uses~="${tok}"])${DIM}`)
-    .join("")}}`;
+const DIM_CSS = tokens
+  .map((tok) => `main[data-dim="${tok}"] [data-uses]:not([data-uses~="${tok}"])${DIM}`)
+  .join("");
 
 const useDimRules = () => {
   useEffect(() => {
@@ -80,6 +77,48 @@ const useDimRules = () => {
       document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet);
     };
   }, []);
+};
+
+// Which tool dims the page: the hovered one, else the keyboard-focused one, else
+// the one tapped open. Handlers for the list; writes main[data-dim] directly.
+const useDimTarget = (active) => {
+  const state = useRef({ hover: null, focus: null, active: null });
+  const sync = useCallback(() => {
+    const s = state.current;
+    const tok = s.hover ?? s.focus ?? s.active;
+    const main = document.querySelector("main");
+    if (!main) return;
+    if (tok) main.setAttribute("data-dim", tok);
+    else main.removeAttribute("data-dim");
+  }, []);
+  useEffect(() => {
+    state.current.active = active;
+    sync();
+  }, [active, sync]);
+  useEffect(() => () => document.querySelector("main")?.removeAttribute("data-dim"), []);
+  const tokOf = (e) => e.target.closest?.(".skill")?.dataset.skill ?? null;
+  return {
+    onPointerOver: (e) => {
+      if (e.pointerType !== "mouse" || !window.matchMedia("(hover: hover)").matches) return;
+      const tok = tokOf(e);
+      if (tok === state.current.hover) return;
+      state.current.hover = tok;
+      sync();
+    },
+    onPointerLeave: () => {
+      if (state.current.hover === null) return;
+      state.current.hover = null;
+      sync();
+    },
+    onFocus: (e) => {
+      state.current.focus = e.target.matches?.(":focus-visible") ? tokOf(e) : null;
+      sync();
+    },
+    onBlur: () => {
+      state.current.focus = null;
+      sync();
+    },
+  };
 };
 
 const MAX_REFS = 3;
@@ -116,6 +155,50 @@ const openCase = (e) => {
   window.dispatchEvent(new PopStateEvent("popstate"));
 };
 
+// One tool: a button with its evidence count and the "Used in" line. Memoized, so
+// tapping one re-renders that tool (and the one it closes), not the whole list.
+// The icon (or the space kept for it until the icons chunk arrives) and the name
+const ToolName = ({ Icon, color, hasIcon, label }) => (
+  <>
+    {hasIcon &&
+      (Icon ? (
+        <Icon className="h-[0.95em] w-[0.95em] shrink-0" style={{ color }} aria-hidden="true" />
+      ) : (
+        <span className="h-[0.95em] w-[0.95em] shrink-0" aria-hidden="true" />
+      ))}
+    {label}
+  </>
+);
+
+const Tool = memo(({ tok, on, onToggle, Icon, color, hasIcon, label, tone, refs, usedIn, more }) => (
+  <li className="skill" data-skill={tok} data-on={on || undefined}>
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-describedby={`uses-${tok}`}
+      onClick={() => onToggle(tok)}
+      className={`skill-tool inline-flex items-center gap-2 text-[1.05rem] ${tone}`}
+    >
+      <ToolName Icon={Icon} color={color} hasIcon={hasIcon} label={label} />
+      <sup className="skill-count" aria-hidden="true">
+        {refs.length}
+      </sup>
+    </button>
+    <span id={`uses-${tok}`} className="skill-uses">
+      {usedIn}{" "}
+      {refs.slice(0, MAX_REFS).map((ref, i) => (
+        <span key={ref.key}>
+          {i > 0 && ", "}
+          <a href={ref.href} onClick={ref.slug ? openCase : undefined}>
+            {ref.name}
+          </a>
+        </span>
+      ))}
+      {refs.length > MAX_REFS && ` ${more.replace("{count}", refs.length - MAX_REFS)}`}
+    </span>
+  </li>
+));
+
 const Skills = () => {
   const { t } = useLanguage();
   const icons = useIdleIcons();
@@ -124,9 +207,19 @@ const Skills = () => {
   const terms = t("skills.terms");
   const label = (skill) => terms?.[skill] ?? skill;
   const evidence = useEvidence();
+  const { lang } = useLanguage();
+  // The evidence lists only change with the language: computed once per language,
+  // so the memoized tools keep the same props between taps
+  const refsBySkill = useMemo(
+    () => Object.fromEntries(Object.keys(SKILL_USES).map((skill) => [skill, evidence(skill)])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang]
+  );
   useDimRules();
   // The tool tapped open (touch) or clicked; hover and focus need no state
   const [active, setActive] = useState(null);
+  const onToggle = useCallback((tok) => setActive((cur) => (cur === tok ? null : tok)), []);
+  const dim = useDimTarget(active);
 
   return (
     <section id="skills" aria-labelledby="skills-title" className="section isolate overflow-x-clip">
@@ -136,7 +229,7 @@ const Skills = () => {
 
         {/* A typeset list, not a grid of cards: one ruled row per area, the area on
             the left, its tools set as text on the right */}
-        <ul className="mt-14 border-b border-line">
+        <ul className="mt-14 border-b border-line" {...dim}>
           {ORDER.map((group) => (
             // From md the bottom padding is the room the "Used in" line appears
             // in, so nothing moves on hover; on a phone the row makes room when a
@@ -148,60 +241,30 @@ const Skills = () => {
               <ul className="flex flex-wrap gap-x-7 gap-y-2.5">
                 {groups[group].map((skill) => {
                   const Icon = icons?.ICONS[skill];
-                  const refs = evidence(skill);
+                  const refs = refsBySkill[skill] ?? null;
                   const tok = skillToken(skill);
                   const tone = QUIET.has(group) ? "text-muted" : "text-fg/90";
-                  const name = (
-                    <>
-                      {HAS_ICON.has(skill) &&
-                        (Icon ? (
-                          <Icon
-                            className="h-[0.95em] w-[0.95em] shrink-0"
-                            style={{ color: icons.COLORS[skill] }}
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <span className="h-[0.95em] w-[0.95em] shrink-0" aria-hidden="true" />
-                        ))}
-                      {label(skill)}
-                    </>
-                  );
+                  const nameProps = { Icon, color: icons?.COLORS[skill], hasIcon: HAS_ICON.has(skill), label: label(skill) };
                   // Spoken languages are not tools: no evidence, plain text
                   if (!refs) {
                     return (
                       <li key={skill} className={`inline-flex items-center gap-2 text-[1.05rem] ${tone}`}>
-                        {name}
+                        <ToolName {...nameProps} />
                       </li>
                     );
                   }
-                  const on = active === tok;
                   return (
-                    <li key={skill} className="skill" data-skill={tok} data-on={on || undefined}>
-                      <button
-                        type="button"
-                        aria-pressed={on}
-                        aria-describedby={`uses-${tok}`}
-                        onClick={() => setActive(on ? null : tok)}
-                        className={`skill-tool inline-flex items-center gap-2 text-[1.05rem] ${tone}`}
-                      >
-                        {name}
-                        <sup className="skill-count" aria-hidden="true">
-                          {refs.length}
-                        </sup>
-                      </button>
-                      <span id={`uses-${tok}`} className="skill-uses">
-                        {t("skills.usedIn")}{" "}
-                        {refs.slice(0, MAX_REFS).map((ref, i) => (
-                          <span key={ref.key}>
-                            {i > 0 && ", "}
-                            <a href={ref.href} onClick={ref.slug ? openCase : undefined}>
-                              {ref.name}
-                            </a>
-                          </span>
-                        ))}
-                        {refs.length > MAX_REFS && ` ${t("skills.more").replace("{count}", refs.length - MAX_REFS)}`}
-                      </span>
-                    </li>
+                    <Tool
+                      key={skill}
+                      tok={tok}
+                      on={active === tok}
+                      onToggle={onToggle}
+                      {...nameProps}
+                      tone={tone}
+                      refs={refs}
+                      usedIn={t("skills.usedIn")}
+                      more={t("skills.more")}
+                    />
                   );
                 })}
               </ul>

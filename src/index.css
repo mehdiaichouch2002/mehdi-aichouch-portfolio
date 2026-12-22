@@ -162,12 +162,14 @@
     pointer-events: none;
     background: radial-gradient(circle closest-side, rgb(76 201 255 / 0.09), transparent 60%);
     opacity: 0;
-    will-change: transform, opacity;
     transition: opacity var(--dur-fast) var(--ease-out);
   }
+  /* Its own layer only while the pointer is on the card (840px layers on every
+     card stayed in GPU memory for nothing) */
   .spotlight:hover > .spot-glow,
   .spotlight:focus-within > .spot-glow {
     opacity: 1;
+    will-change: transform;
   }
 
   /* Blueprint grid: minor 16px cells, major 80px cells, a faint cyan cast,
@@ -271,12 +273,12 @@
   background: rgb(120 120 124);
   mix-blend-mode: saturation;
   opacity: 0;
-  will-change: opacity;
   transition: opacity var(--dur-base) var(--ease-out);
 }
+/* No will-change on the two screens: an opacity transition gets its own layer
+   while it runs, and a permanent hint kept two extra layers per cover */
 .halftone::after {
   z-index: 2;
-  will-change: opacity;
 }
 @media (hover: hover) and (pointer: fine) {
   .halftone::before,
@@ -824,6 +826,75 @@ html.lenis.lenis-stopped {
   to { transform: scaleX(1); }
 }
 
+/* Scroll-driven animations, off the main thread (Chromium, Safari). Each has a
+   Motion fallback for browsers without them; the components switch after mount
+   (lib/scrollTimeline.js). Ranges are written as view-timeline offsets: "cover 0%"
+   is the element's top at the bottom of the viewport. Longhands only: the CSS
+   minifier reorders declarations, and an `animation` shorthand moved after
+   animation-timeline resets it (the animation then ends at once, at 0s). */
+@keyframes st-word {
+  from { opacity: 0.18; }
+  to { opacity: 1; }
+}
+@keyframes parallax {
+  from { translate: 0 -5%; }
+  to { translate: 0 5%; }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@supports (animation-timeline: view()) {
+  /* ScrollText: from "top at 85% of the viewport" to "bottom at 50%", one slice per word */
+  .st {
+    view-timeline: --st block;
+  }
+  .st-word {
+    opacity: 0.18;
+    animation-name: st-word;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --st;
+    animation-range:
+      cover calc(15vh + (100% - 65vh) * var(--a))
+      cover calc(15vh + (100% - 65vh) * var(--b));
+  }
+  /* Client card covers drift with the scroll; translate (not transform), so
+     Motion's entrance scale on the same element still applies */
+  .parallax-css {
+    animation-name: parallax;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+  }
+  /* The scroll progress line in the header */
+  .scroll-bar[data-css] {
+    animation-name: grow-x;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root block);
+  }
+  /* The Experience line, from "top at 60%" to "bottom at 60%" */
+  .xp-list[data-css] {
+    view-timeline: --xp block;
+  }
+  .xp-line[data-css] {
+    animation-name: grow-y;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --xp;
+    animation-range: cover 40vh cover calc(100% - 60vh);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -833,5 +904,12 @@ html.lenis.lenis-stopped {
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  /* Scroll-driven ones follow the scroll, not the clock: they stay */
+  .st-word,
+  .scroll-bar[data-css],
+  .xp-line[data-css],
+  .parallax-css {
+    animation-duration: auto !important;
   }
 }

@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { m, useScroll, useTransform } from "motion/react";
+import { memo, useEffect, useRef, useState } from "react";
+import { m, useMotionValue, useScroll, useTransform } from "motion/react";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { useLanguage } from "../../context/LanguageContext";
 import usePointerCard from "../../hooks/usePointerCard";
@@ -7,6 +7,7 @@ import Receipt from "./Receipt";
 import { caseStudyPath } from "../../data/site";
 import { projectUses } from "../../data/skillUses";
 import { DUR, EASE, fadeUp } from "../../lib/motion";
+import { supportsScrollTimeline } from "../../lib/scrollTimeline";
 
 export const hostname = (url) => new URL(url).hostname.replace(/^www\./, "");
 
@@ -55,35 +56,51 @@ const inView = { once: true, margin: "0px 0px -12% 0px" };
 // srcTall: a taller cover for the featured card, whose box is roughly square from lg up.
 // Client stores (parallax) stay in full colour: their brand photography is the proof;
 // the other covers get the halftone screen.
+// The parallax is a pure function of the scroll: a CSS view timeline where the
+// browser has one (.parallax-css, on the individual translate property so it
+// composes with Motion's scale), else Motion's useScroll on the card. Either way
+// the element stays the same m.div (swapping elements after hydration remounted the
+// cover under its shared layoutId, which made React drop the hydration of a case
+// study opened by its URL), and covers without parallax only follow the page's
+// scroll, which costs nothing.
 const MediaImage = ({ src, srcTall, alt, parallax }) => {
   const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], parallax ? ["-5%", "5%"] : ["0%", "0%"]);
   const rest = parallax ? 1.12 : 1;
+  // After mount only: the first render matches the prerendered HTML
+  const [css, setCss] = useState(false);
+  useEffect(() => setCss(supportsScrollTimeline()), []);
+  const motionParallax = parallax && !css;
+  const { scrollYProgress } = useScroll({ target: motionParallax ? ref : undefined, offset: ["start end", "end start"] });
+  const drift = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
+  const still = useMotionValue("0%");
+
+  const layer = (
+    <m.div
+      className={`${parallax ? (css ? "parallax-css " : "") : "halftone "}h-full w-full`}
+      style={{ y: motionParallax ? drift : still }}
+      initial={{ scale: rest + 0.14 }}
+      whileInView={{ scale: rest }}
+      viewport={inView}
+      transition={{ duration: DUR.slow * 1.1, ease: EASE }}
+    >
+      <picture>
+        {srcTall && <source media="(min-width: 1024px)" srcSet={srcTall} width="1200" height="1050" />}
+        <img
+          src={src}
+          alt={alt}
+          width="1200"
+          height="630"
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-base ease-out group-hover:scale-[1.03] group-hover:will-change-transform"
+        />
+      </picture>
+    </m.div>
+  );
 
   return (
     <div ref={ref} className="h-full w-full">
-      <m.div
-        className={`${parallax ? "" : "halftone "}h-full w-full`}
-        style={{ y }}
-        initial={{ scale: rest + 0.14 }}
-        whileInView={{ scale: rest }}
-        viewport={inView}
-        transition={{ duration: DUR.slow * 1.1, ease: EASE }}
-      >
-        <picture>
-          {srcTall && <source media="(min-width: 1024px)" srcSet={srcTall} width="1200" height="1050" />}
-          <img
-            src={src}
-            alt={alt}
-            width="1200"
-            height="630"
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition-transform duration-base ease-out will-change-transform group-hover:scale-[1.03]"
-          />
-        </picture>
-      </m.div>
+      {layer}
       <m.span
         className="absolute inset-0 origin-top bg-surface-2"
         initial={{ scaleY: 1 }}
@@ -192,4 +209,6 @@ const ProjectCard = ({ project, onOpen, onHover, featured = false, wide = false,
   );
 };
 
-export default ProjectCard;
+// Memoized: opening a case study re-renders Portfolio, and re-rendering every
+// card with it made the click a long frame on phones (its props are stable)
+export default memo(ProjectCard);

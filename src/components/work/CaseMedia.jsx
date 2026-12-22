@@ -44,7 +44,7 @@ const CaseMedia = ({ project, layers, scrollRef }) => {
           </m.div>
         ))}
         <m.div className="cx-plate cx-cover" style={{ transform: z0 }}>
-          <img src={project.src} alt={coverAlt(project, t)} width="1200" height="630" />
+          <img src={project.src} alt={coverAlt(project, t)} width="1200" height="630" decoding="async" />
         </m.div>
       </m.div>
     </div>

@@ -21,7 +21,8 @@
     "start": "react-scripts start",
     "build": "react-scripts build && node scripts/seo/prerender.js",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "perf:motion": "node scripts/perf/motion-budget.js"
   },
   "jest": {
     "moduleNameMapper": {
