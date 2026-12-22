@@ -339,6 +339,29 @@ describe("Skills as evidence", () => {
   });
 });
 
+describe("Order walkthrough", () => {
+  const STEPS = {
+    en: ["The storefront", "The template", "The application", "The data", "Order confirmed"],
+    fr: ["La vitrine", "Le gabarit", "L'application", "Les données", "Commande confirmée"],
+  };
+
+  test.each(["en", "fr"])("follows one order through the four layers and back, as real text (%s)", async (lang) => {
+    if (lang === "fr") window.history.replaceState(null, "", "/fr");
+    render(<App />);
+    const section = await waitFor(() => {
+      const el = document.getElementById("order");
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const titles = within(section).getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(titles).toEqual(STEPS[lang]);
+    // Skippable, and it lands on the work
+    expect(within(section).getByRole("link", { name: lang === "en" ? "Skip the walkthrough" : "Passer la démonstration" })).toHaveAttribute("href", "#work");
+    // The figure it quotes is the resume's
+    expect(section.textContent).toMatch(/95/);
+  });
+});
+
 describe("Experience changelog", () => {
   // Key figures from the resume bullets: rewriting the timeline must keep every one
   const FIGURES = {

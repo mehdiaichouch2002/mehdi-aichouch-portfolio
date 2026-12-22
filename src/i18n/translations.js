@@ -67,6 +67,65 @@ const translations = {
       intro:
         "At Cartware / Morocommerce in Fès from 2024 to 2026, freelance since August 2026. Backed by a Bac+3 university diploma in web development frameworks and Java EE, and preparing the Adobe Commerce Developer Professional certification (AD0-E724).",
     },
+    // The walkthrough between About and Work (components/story/OrderStory.jsx): one
+    // order through every layer. Facts from the resume only; the code, request and
+    // rows on the stage are illustrations, not client code or client data.
+    story: {
+      title: "One order, end to end",
+      intro: "Follow one order through every layer I build, from the product card to the row in the database.",
+      skip: "Skip the walkthrough",
+      steps: [
+        {
+          id: "storefront",
+          label: "Storefront",
+          title: "The storefront",
+          body: "What the shopper sees and taps. I build React and Liquid storefronts, and Hyvä themes for Magento that stayed above 95 on Google PageSpeed.",
+        },
+        {
+          id: "template",
+          label: "Template",
+          title: "The template",
+          body: "The markup behind the card: Hyvä templates with Alpine.js and Tailwind CSS on Magento, Liquid sections and blocks on Shopify, in four languages with Arabic right to left.",
+        },
+        {
+          id: "api",
+          label: "Application",
+          title: "The application",
+          body: "Adding to the bag is a request. I write Magento 2 modules on repositories and service contracts, REST APIs in Laravel, and the integrations around them.",
+        },
+        {
+          id: "data",
+          label: "Data",
+          title: "The data",
+          body: "The order lands as rows. MySQL schemas, query and index tuning, and the caches in front of them: Redis, Varnish and Elasticsearch made product listing pages faster.",
+        },
+      ],
+      done: {
+        label: "And back",
+        title: "Order confirmed",
+        body: "The response climbs the same layers, and the shopper sees the confirmation. Every layer of that path is work I do.",
+      },
+      stage: {
+        storeNote: "Edwin Europe, a Magento 2 store I worked on",
+        productAlt: "The Nashville jeans product card on the Edwin Europe store",
+        product: "Nashville",
+        add: "Add to bag",
+        added: "Added",
+        bag: "Bag",
+        request: "Request",
+        response: "Response",
+        notes: [
+          ["REST API layer", "repositories, service contracts, webapi.xml"],
+          ["Entra ID single sign-on", "tokens checked against its keys (JWKS)"],
+          ["Adyen", "Apple Pay at the checkout"],
+        ],
+        newRow: "new row",
+        caches: "Redis, Varnish and Elasticsearch in front of MySQL",
+        receipt: "Order",
+        receiptLines: ["Storefront", "Template", "Application", "Data"],
+        receiptTotal: "Confirmed",
+      },
+    },
     timeline: {
       title: "Experience",
       intro: "Three years of Magento in production at Cartware / Morocommerce, then Shopify, Laravel and Next.js sites as a freelancer.",
@@ -555,6 +614,62 @@ const translations = {
       photoAlt: "Portrait de Mehdi Aichouch",
       intro:
         "Chez Cartware / Morocommerce à Fès de 2024 à 2026, en freelance depuis août 2026. Titulaire d'un Diplôme d'Université Bac+3 en frameworks de développement web et Java EE, et en préparation de la certification Adobe Commerce Developer Professional (AD0-E724).",
+    },
+    story: {
+      title: "Une commande, de bout en bout",
+      intro: "Suivez une commande à travers chaque couche que je construis, de la fiche produit à la ligne en base de données.",
+      skip: "Passer la démonstration",
+      steps: [
+        {
+          id: "storefront",
+          label: "Vitrine",
+          title: "La vitrine",
+          body: "Ce que le client voit et touche. Je construis des vitrines en React et en Liquid, et des thèmes Hyvä pour Magento restés au-dessus de 95 sur Google PageSpeed.",
+        },
+        {
+          id: "template",
+          label: "Gabarit",
+          title: "Le gabarit",
+          body: "Le balisage derrière la fiche : des gabarits Hyvä avec Alpine.js et Tailwind CSS sous Magento, des sections et des blocs Liquid sous Shopify, en quatre langues, arabe de droite à gauche compris.",
+        },
+        {
+          id: "api",
+          label: "Application",
+          title: "L'application",
+          body: "Ajouter au panier, c'est une requête. J'écris des modules Magento 2 sur des repositories et des service contracts, des API REST en Laravel, et les intégrations autour.",
+        },
+        {
+          id: "data",
+          label: "Données",
+          title: "Les données",
+          body: "La commande arrive en lignes. Schémas MySQL, optimisation des requêtes et des index, et les caches devant : Redis, Varnish et Elasticsearch ont accéléré les pages de listes de produits.",
+        },
+      ],
+      done: {
+        label: "Et retour",
+        title: "Commande confirmée",
+        body: "La réponse remonte les mêmes couches et le client voit la confirmation. Chaque couche de ce chemin, c'est mon travail.",
+      },
+      stage: {
+        storeNote: "Edwin Europe, une boutique Magento 2 sur laquelle j'ai travaillé",
+        productAlt: "La fiche produit du jean Nashville sur la boutique Edwin Europe",
+        product: "Nashville",
+        add: "Ajouter au panier",
+        added: "Ajouté",
+        bag: "Panier",
+        request: "Requête",
+        response: "Réponse",
+        notes: [
+          ["Couche API REST", "repositories, service contracts, webapi.xml"],
+          ["SSO Entra ID", "jetons vérifiés avec ses clés (JWKS)"],
+          ["Adyen", "Apple Pay au paiement"],
+        ],
+        newRow: "nouvelle ligne",
+        caches: "Redis, Varnish et Elasticsearch devant MySQL",
+        receipt: "Commande",
+        receiptLines: ["Vitrine", "Gabarit", "Application", "Données"],
+        receiptTotal: "Confirmée",
+      },
     },
     timeline: {
       title: "Parcours",

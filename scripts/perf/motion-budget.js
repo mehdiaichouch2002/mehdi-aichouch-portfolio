@@ -28,7 +28,7 @@ const zlib = require("zlib");
 const { spawn } = require("child_process");
 
 const ROOT = path.join(__dirname, "..", "..");
-const BUILD = path.join(ROOT, "build");
+const BUILD = process.env.PERF_BUILD ? path.resolve(process.env.PERF_BUILD) : path.join(ROOT, "build");
 const BASELINE = path.join(__dirname, "baseline.json");
 const PORT = 5240;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
