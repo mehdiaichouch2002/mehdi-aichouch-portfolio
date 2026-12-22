@@ -837,6 +837,12 @@ html.lenis.lenis-stopped {
   will-change: transform, opacity;
 }
 .story-card[data-far] { display: none; }
+/* How far a card rises from: short on phones, where the caption sits right
+   under the stage and a long rise would run over it */
+.story-card { --rise: 12%; }
+@media (min-width: 1024px) {
+  .story-card { --rise: 70%; }
+}
 .story-caption {
   opacity: 0;
   pointer-events: none;
@@ -881,25 +887,25 @@ html.lenis.lenis-stopped {
   38%, 100% { transform: translateY(-13%) translateZ(-230px) scale(0.92); opacity: 0; }
 }
 @keyframes story-card-1 {
-  0%, 10% { transform: translateY(70%) scale(0.96); opacity: 0; }
+  0%, 10% { transform: translateY(var(--rise)) scale(0.96); opacity: 0; }
   22%, 32% { transform: none; opacity: 1; }
   44% { transform: translateY(-9%) translateZ(-160px) scale(0.94); opacity: 0.3; }
   60%, 100% { transform: translateY(-13%) translateZ(-230px) scale(0.92); opacity: 0; }
 }
 @keyframes story-card-2 {
-  0%, 32% { transform: translateY(70%) scale(0.96); opacity: 0; }
+  0%, 32% { transform: translateY(var(--rise)) scale(0.96); opacity: 0; }
   44%, 54% { transform: none; opacity: 1; }
   66% { transform: translateY(-9%) translateZ(-160px) scale(0.94); opacity: 0.3; }
   83%, 100% { transform: translateY(-13%) translateZ(-230px) scale(0.92); opacity: 0; }
 }
 @keyframes story-card-3 {
-  0%, 54% { transform: translateY(70%) scale(0.96); opacity: 0; }
+  0%, 54% { transform: translateY(var(--rise)) scale(0.96); opacity: 0; }
   66%, 76% { transform: none; opacity: 1; }
   90% { transform: translateY(-9%) translateZ(-160px) scale(0.94); opacity: 0.3; }
   100% { transform: translateY(-9%) translateZ(-160px) scale(0.94); opacity: 0.3; }
 }
 @keyframes story-card-4 {
-  0%, 76% { transform: translateY(70%) scale(0.96); opacity: 0; }
+  0%, 76% { transform: translateY(var(--rise)) scale(0.96); opacity: 0; }
   90%, 100% { transform: none; opacity: 1; }
 }
 /* Same holds as the stops (PROGRESS/POSITION in OrderStory.jsx) */

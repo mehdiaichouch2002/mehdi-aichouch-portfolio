@@ -259,7 +259,7 @@ const StaticStory = ({ steps, s }) => (
 // poses and holds), drawn by the compositor; else Motion writes it.
 const StageCard = ({ position, index, css, children }) => {
   const at = [index - 1, index, index + 1, index + 1.5];
-  const y = useTransform(position, at, ["70%", "0%", "-9%", "-13%"]);
+  const y = useTransform(position, at, ["30%", "0%", "-9%", "-13%"]);
   const z = useTransform(position, at, [0, 0, -160, -230]);
   const scale = useTransform(position, at, [0.96, 1, 0.94, 0.92]);
   const opacity = useTransform(position, at, [0, 1, 0.3, 0]);
