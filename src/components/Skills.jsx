@@ -4,6 +4,7 @@ import SectionHeader from "./common/SectionHeader";
 import projects from "../data/projects";
 import SKILL_USES, { skillToken } from "../data/skillUses";
 import { caseStudyPath } from "../data/site";
+import { whenIdle } from "../lib/idle";
 
 // Mirrors the Skills section of the resume PDFs in public/.
 export const SKILL_GROUPS = {
@@ -39,10 +40,10 @@ const useIdleIcons = () => {
   useEffect(() => {
     let cancelled = false;
     const run = () => loadIcons().then((m) => !cancelled && setMod(m));
-    const id = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 1500);
+    const cancel = whenIdle(run, { timeout: 3000, fallback: 1500 });
     return () => {
       cancelled = true;
-      window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id);
+      cancel();
     };
   }, []);
   return mod;

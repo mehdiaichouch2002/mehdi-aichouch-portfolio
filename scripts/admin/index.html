@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Content · mehdiaichouch.com</title>
+<style>
+@font-face { font-family: Geist; src: url(/fonts/geist-sans-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Geist; src: url(/fonts/geist-sans-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url(/fonts/geist-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+/* The site's tokens (src/index.css) */
+:root {
+  --bg: #0a0a0b; --surface: #111113; --surface-2: #18181b; --text: #ededef; --muted: #8d8d96;
+  --border: #222226; --border-strong: #323238; --accent: #4cc9ff; --accent-soft: rgb(76 201 255 / .12);
+  --live: #7ee0b8; --danger: #ff8a80; --warn: #f5c76b;
+  --radius-sm: 6px; --radius: 12px; --ease: cubic-bezier(.22, 1, .36, 1);
+  --mono: "Geist Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.5 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Shell: header, sidebar, main, drawer */
+.app { display: grid; grid-template: "head head head" 52px "side main drawer" 1fr / 248px minmax(0, 1fr) auto; height: 100vh; }
+header { grid-area: head; display: flex; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.brand { font-weight: 600; white-space: nowrap; }
+.brand span { color: var(--muted); font-weight: 400; }
+nav.tabs { display: flex; gap: 2px; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+nav.tabs button { white-space: nowrap; border: 0; background: none; padding: 4px 10px; border-radius: 6px; color: var(--muted); }
+nav.tabs button[aria-current="page"] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
+nav.tabs button:hover { color: var(--text); }
+.search { position: relative; margin-left: auto; width: min(340px, 30vw); }
+.search input { width: 100%; height: 32px; padding: 0 44px 0 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.search input::placeholder { color: var(--muted); }
+.search kbd { position: absolute; right: 8px; top: 7px; pointer-events: none; }
+.search input:not(:placeholder-shown) + kbd { display: none; }
+kbd { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--border-strong); border-radius: 4px; padding: 0 4px; }
+.hbtn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.hbtn:hover { border-color: var(--border-strong); }
+.hbtn[aria-pressed="true"] { border-color: var(--accent); }
+.count { font-family: var(--mono); font-size: 11px; padding: 0 6px; border-radius: 99px; background: var(--surface-2); }
+.count.error { color: var(--danger); background: rgb(255 138 128 / .12); }
+.count.warn { color: var(--warn); background: rgb(245 199 107 / .12); }
+.count.ok { color: var(--live); background: rgb(126 224 184 / .12); }
+
+aside.side { grid-area: side; border-right: 1px solid var(--border); overflow: auto; padding: 12px 8px; }
+.side .file { padding: 4px 8px 10px; }
+.side .file b { display: block; font-weight: 600; }
+.side ul { list-style: none; margin: 0; padding: 0; }
+.side a { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+.side a:hover { color: var(--text); background: var(--surface); }
+.side a[aria-current="true"] { color: var(--text); background: var(--surface-2); }
+.side a .n { margin-left: auto; font-family: var(--mono); font-size: 11px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.dot.error { background: var(--danger); } .dot.warn { background: var(--warn); } .dot.dirty { background: var(--accent); }
+
+main { grid-area: main; overflow: auto; scroll-padding-top: 64px; }
+.page { max-width: 1180px; margin: 0 auto; padding: 24px 28px 120px; }
+.crumbs { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+.crumbs h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+.colhead { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: var(--cols); gap: 12px; padding: 10px 0; background: linear-gradient(var(--bg) 70%, transparent); }
+.colhead span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+.group { margin: 28px 0 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.group > h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.group > h2 .mono { color: var(--muted); font-weight: 400; }
+.note { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+
+.row { position: relative; display: grid; grid-template-columns: var(--cols); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.row:last-child { border-bottom: 0; }
+.row .key { min-width: 0; padding-top: 7px; }
+.row .key code { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+.row.flash { animation: flash 1.2s var(--ease); }
+@keyframes flash { from { background: var(--accent-soft); } }
+.row[data-dirty]::before { content: ""; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 2px; border-radius: 2px; background: var(--accent); }
+.row[data-issue="error"] .key code { color: var(--danger); }
+.row[data-issue="warn"] .key code { color: var(--warn); }
+
+.field { position: relative; min-width: 0; }
+textarea, input.text, input.num { display: block; width: 100%; min-height: 34px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); resize: none; field-sizing: content; transition: border-color .15s var(--ease); }
+textarea:hover, input.text:hover, input.num:hover { border-color: var(--border-strong); }
+textarea:focus, input.text:focus, input.num:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea[dir="auto"] { unicode-bidi: plaintext; }
+.field[data-changed] textarea, .field[data-changed] input { border-color: rgb(76 201 255 / .5); }
+.meta { display: flex; justify-content: space-between; gap: 8px; min-height: 16px; margin-top: 3px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.meta .over { color: var(--warn); }
+.lang, .sections-select { display: none; }
+.missing { display: grid; place-items: center; min-height: 34px; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); color: var(--danger); font-size: 12px; }
+.ro { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border: 1px dashed var(--border); border-radius: var(--radius-sm); color: var(--muted); }
+.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; }
+.switch input { width: 32px; height: 18px; appearance: none; border-radius: 99px; background: var(--border-strong); position: relative; transition: background .15s var(--ease); }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--text); transition: transform .15s var(--ease); }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(14px); }
+
+.list-actions { display: flex; gap: 8px; margin: 8px 0 0; }
+.tbtn { border: 1px solid var(--border); background: none; border-radius: 6px; padding: 3px 8px; color: var(--muted); font-size: 12px; }
+.tbtn:hover { color: var(--text); border-color: var(--border-strong); }
+.tbtn.danger:hover { color: var(--danger); border-color: rgb(255 138 128 / .4); }
+.row .rm { position: absolute; right: -32px; top: 10px; opacity: 0; }
+.row:hover .rm, .row .rm:focus-visible { opacity: 1; }
+
+/* Search results */
+.result { display: grid; grid-template-columns: 220px 1fr; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; }
+.result:hover, .result:focus-visible { background: var(--surface); }
+.result mark { background: var(--accent-soft); color: var(--accent); border-radius: 2px; }
+
+/* Drawer: checks and changes */
+.drawer { grid-area: drawer; width: 0; overflow: hidden; border-left: 1px solid var(--border); background: var(--surface); transition: width .25s var(--ease); }
+.drawer[data-open] { width: min(460px, 40vw); }
+.drawer .inner { width: min(460px, 40vw); height: 100%; overflow: auto; padding: 16px; }
+.drawer h2 { display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin: 0 0 12px; }
+.issue { display: block; width: 100%; padding: 10px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); text-align: left; }
+.issue:hover { border-color: var(--border-strong); }
+.issue .where { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.issue.error { border-left: 2px solid var(--danger); } .issue.warn { border-left: 2px solid var(--warn); }
+.empty { padding: 24px 12px; text-align: center; color: var(--muted); }
+pre.diff { margin: 0; font: 12px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.diff .add { color: var(--live); } pre.diff .del { color: var(--danger); } pre.diff .hunk { color: var(--accent); } pre.diff .file { color: var(--text); font-weight: 600; }
+
+/* Save bar */
+.savebar { white-space: nowrap; position: fixed; left: 50%; bottom: 20px; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: 0 20px 50px -20px rgb(0 0 0 / .8); transform: translate(-50%, 140%); transition: transform .3s var(--ease); }
+.savebar[data-show] { transform: translate(-50%, 0); }
+.btn { height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #04121a; font-weight: 600; }
+.btn:disabled { opacity: .6; cursor: default; }
+.toast { position: fixed; right: 20px; bottom: 20px; z-index: 11; max-width: 420px; padding: 10px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border-strong); opacity: 0; transform: translateY(8px); transition: opacity .15s var(--ease), transform .15s var(--ease); pointer-events: none; }
+.toast[data-show] { opacity: 1; transform: none; }
+.toast.error { border-color: rgb(255 138 128 / .5); }
+
+@media (max-width: 900px) {
+  .app { grid-template: "head" auto "main" 1fr / minmax(0, 1fr); }
+  header > * { min-width: 0; }
+  .page { padding: 20px 16px 120px; }
+  header { flex-wrap: wrap; padding: 8px 12px; }
+  aside.side, .drawer:not([data-open]) { display: none; }
+  .drawer[data-open] { position: fixed; inset: 0; width: auto; z-index: 20; }
+  .drawer .inner { width: auto; }
+  .row { grid-template-columns: 1fr !important; }
+  .colhead { display: none; }
+  nav.tabs { max-width: 100%; overflow-x: auto; }
+  .lang { display: block; margin-bottom: 2px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .sections-select { display: block; width: 100%; height: 36px; margin: -8px 0 16px; padding: 0 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .row .rm { position: static; opacity: 1; justify-self: start; }
+  .search { width: 100%; margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">Content <span>· mehdiaichouch.com</span></div>
+    <nav class="tabs" aria-label="Files" id="tabs"></nav>
+    <div class="search" role="search">
+      <label class="sr" for="q">Search all content</label>
+      <input id="q" type="search" placeholder="Search text, keys, links…" autocomplete="off" spellcheck="false">
+      <kbd>Ctrl K</kbd>
+    </div>
+    <button class="hbtn" id="checksBtn" aria-pressed="false" aria-controls="drawer">Checks <span class="count" id="checksCount">…</span></button>
+    <button class="hbtn" id="diffBtn" aria-pressed="false" aria-controls="drawer">Changes</button>
+    <a class="hbtn" href="http://localhost:3000" target="_blank" rel="noopener">Open site ↗</a>
+  </header>
+  <aside class="side" aria-label="Sections"><div class="file" id="fileInfo"></div><ul id="sections"></ul></aside>
+  <main id="main" tabindex="-1"><div class="page" id="page"><p class="muted">Loading…</p></div></main>
+  <div class="drawer" id="drawer" aria-label="Panel"><div class="inner" id="drawerInner"></div></div>
+</div>
+<div class="savebar" id="savebar" role="region" aria-label="Unsaved changes">
+  <span id="dirtyCount"></span>
+  <button class="btn" id="discard">Discard</button>
+  <button class="btn primary" id="save">Save <kbd style="border-color:#04121a55;color:#04121a">Ctrl S</kbd></button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+// ── State ───────────────────────────────────────────────────────────────────
+// files: what the server read; dirty: staged edits, key "file|root|path" -> {file, root, path, value, original}
+const S = { files: [], issues: [], file: "translations", section: null, query: "", dirty: new Map(), drawer: null };
+const $ = (id) => document.getElementById(id);
+const mod = /Mac/.test(navigator.platform) ? "⌘" : "Ctrl";
+document.querySelectorAll("kbd").forEach((k) => (k.textContent = k.textContent.replace("Ctrl", mod)));
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const key = (file, root, path) => `${file}|${root}|${JSON.stringify(path)}`;
+const fileOf = (id) => S.files.find((f) => f.id === id);
+const child = (node, k) => node?.children?.find((c) => String(c.path[c.path.length - 1]) === String(k));
+const at = (node, path) => path.reduce((n, k) => child(n, k), node);
+const leafCount = (n) => (n.children ? n.children.reduce((a, c) => a + leafCount(c), 0) : 1);
+const name = (n) => {
+  const k = n.path[n.path.length - 1];
+  if (typeof k !== "number" || !n.children) return String(k);
+  // List items read by their title-like field
+  const label = ["title", "label", "org", "name", "role", "id"].map((f) => child(n, f)).find((c) => c && c.kind === "string");
+  return label ? `${k + 1}. ${label.value}` : `Item ${k + 1}`;
+};
+
+// ── Server ──────────────────────────────────────────────────────────────────
+const api = async (url, body) => {
+  const res = await fetch(url, body ? { method: "POST", headers: { "content-type": "application/json", "x-admin": "1" }, body: JSON.stringify(body) } : {});
+  const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+};
+
+let toastTimer;
+const toast = (msg, error) => {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast" + (error ? " error" : "");
+  t.dataset.show = "";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => delete t.dataset.show, error ? 6000 : 2200);
+};
+
+// ── Issues, indexed by file and path prefix ─────────────────────────────────
+const issueAt = (file, path) => {
+  const p = JSON.stringify(path);
+  return S.issues.find((i) => i.file === file && JSON.stringify(i.path) === p);
+};
+// Compared key by key: as text, [1] would also match [10, ...]
+const startsWith = (path, prefix) => prefix.every((k, n) => String(path[n]) === String(k));
+const issuesUnder = (file, prefix) => S.issues.filter((i) => i.file === file && startsWith(i.path, prefix));
+const worst = (list) => (list.some((i) => i.severity === "error") ? "error" : list.length ? "warn" : null);
+
+// ── Header: tabs, checks count ──────────────────────────────────────────────
+const renderTabs = () => {
+  $("tabs").innerHTML = S.files
+    .map((f) => {
+      const w = worst(S.issues.filter((i) => i.file === f.id));
+      return `<button data-file="${f.id}" ${f.id === S.file ? 'aria-current="page"' : ""}>${esc(f.label)}${w ? ` <span class="dot ${w}" style="display:inline-block;vertical-align:middle"></span>` : ""}</button>`;
+    })
+    .join("");
+  const errors = S.issues.filter((i) => i.severity === "error").length;
+  const c = $("checksCount");
+  c.textContent = S.issues.length ? (errors ? `${errors} error${errors > 1 ? "s" : ""}` : `${S.issues.length}`) : "All good";
+  c.className = "count " + (errors ? "error" : S.issues.length ? "warn" : "ok");
+};
+
+// ── Sidebar: the current file's sections ───────────────────────────────────
+// A section is a top-level key (under en for text), or a root for files with several
+const sectionsOf = (f) => {
+  if (f.i18n) return at(f.roots[0].tree, ["en"]).children.map((n) => ({ id: String(n.path[1]), label: String(n.path[1]), node: n, root: f.roots[0].name }));
+  if (f.roots.length > 1) return f.roots.map((r) => ({ id: r.name, label: r.name, node: r.tree, root: r.name }));
+  const tree = f.roots[0].tree;
+  // A list of records (projects): one section per record
+  if (tree.kind === "array" && tree.children.every((c) => c.kind === "object"))
+    return tree.children.map((n) => ({ id: String(n.path[0]), label: name(n).replace(/^\d+\. /, ""), node: n, root: f.roots[0].name }));
+  return [{ id: f.roots[0].name, label: "All", node: tree, root: f.roots[0].name }];
+};
+
+const renderSide = () => {
+  const f = fileOf(S.file);
+  $("fileInfo").innerHTML = `<b>${esc(f.label)}</b><span class="mono muted">${esc(f.file)}</span>`;
+  const secs = sectionsOf(f);
+  if (!secs.find((s) => s.id === S.section)) S.section = secs[0].id;
+  $("sections").innerHTML = secs
+    .map((s) => {
+      const prefix = f.i18n ? [] : s.node.path;
+      const iss = f.i18n
+        ? [...issuesUnder(f.id, ["en", s.id]), ...issuesUnder(f.id, ["fr", s.id])]
+        : f.roots.length > 1 ? S.issues.filter((i) => i.file === f.id && i.root === s.id) : issuesUnder(f.id, prefix);
+      const dirty = [...S.dirty.values()].some((d) => d.file === f.id && d.root === s.root && (f.i18n ? d.path[1] === s.id : startsWith(d.path, s.node.path)));
+      const mark = dirty ? "dirty" : worst(iss);
+      return `<li><a href="#" data-section="${esc(s.id)}" ${s.id === S.section && !S.query ? 'aria-current="true"' : ""}>${mark ? `<span class="dot ${mark}"></span>` : ""}${esc(s.label)}<span class="n muted">${leafCount(s.node)}</span></a></li>`;
+    })
+    .join("");
+};
+
+// ── Fields ──────────────────────────────────────────────────────────────────
+const current = (file, root, node) => {
+  const d = S.dirty.get(key(file, root, node.path));
+  return d ? d.value : node.value;
+};
+
+const fieldHtml = (file, root, node, lang) => {
+  if (!node) return `<div class="missing">Missing</div>`;
+  const k = esc(key(file, root, node.path));
+  const changed = S.dirty.has(key(file, root, node.path)) ? " data-changed" : "";
+  const label = esc(node.path.join("."));
+  const tag = lang ? `<span class="lang">${lang === "fr" ? "Français" : "English"}</span>` : "";
+  if (node.kind === "string") {
+    const v = current(file, root, node);
+    const limit = seoLimit(node.path);
+    return `<div class="field"${changed}>${tag}<textarea data-k="${k}" rows="1" dir="auto" spellcheck="true" lang="${lang || "en"}" aria-label="${label}">${esc(v)}</textarea>
+      <div class="meta"><span>${S.dirty.has(key(file, root, node.path)) ? "edited · Esc to revert" : ""}</span><span class="${limit && v.length > limit ? "over" : ""}">${limit ? `${v.length}/${limit}` : v.length > 80 ? v.length : ""}</span></div></div>`;
+  }
+  if (node.kind === "number") return `<div class="field"${changed}><input class="num" type="number" data-k="${k}" value="${esc(current(file, root, node))}" aria-label="${label}"></div>`;
+  if (node.kind === "boolean") return `<div class="field"${changed}><label class="switch"><input type="checkbox" data-k="${k}" ${current(file, root, node) ? "checked" : ""}><span>${current(file, root, node) ? "Yes" : "No"}</span></label></div>`;
+  return `<div class="field"><span class="ro mono" title="Set in the source file">${esc(node.source || "…")}</span></div>`;
+};
+
+const seoLimit = (path) => {
+  const last = path[path.length - 1];
+  if (path.includes("seo") || last === "seoTitle" || last === "seoDescription") return /title/i.test(last) ? 60 : /description/i.test(last) ? 160 : 0;
+  return 0;
+};
+
+// One row: a leaf (en + fr for text). Lists of text get add/remove.
+const rowHtml = (f, root, node, fr, removable) => {
+  const iss = issueAt(f.id, node.path) || (fr && issueAt(f.id, fr.path));
+  const dirty = S.dirty.has(key(f.id, root, node.path)) || (fr && S.dirty.has(key(f.id, root, fr.path)));
+  const rel = f.i18n ? node.path.slice(1) : node.path;
+  return `<div class="row" data-path="${esc(JSON.stringify(rel))}"${iss ? ` data-issue="${iss.severity}"` : ""}${dirty ? " data-dirty" : ""}>
+    <div class="key"><code title="${esc(rel.join("."))}">${esc(String(rel[rel.length - 1]))}</code>${node.note ? `<p class="note">${esc(node.note)}</p>` : ""}${iss ? `<p class="note" style="color:var(--${iss.severity === "error" ? "danger" : "warn"})">${esc(iss.message)}</p>` : ""}</div>
+    ${fieldHtml(f.id, root, node, f.i18n ? "en" : null)}
+    ${f.i18n ? fieldHtml(f.id, root, fr, "fr") : ""}
+    ${removable ? `<button class="tbtn danger rm" data-remove='${esc(JSON.stringify(rel))}' data-root="${esc(root)}" title="Remove this line${f.i18n ? " (both languages)" : ""}">✕</button>` : ""}
+  </div>`;
+};
+
+// A subtree: leaves as rows, objects and lists as groups
+const treeHtml = (f, root, node, frNode, depth) => {
+  const rel = f.i18n ? node.path.slice(1) : node.path;
+  const leaves = node.children.filter((c) => !c.children);
+  const groups = node.children.filter((c) => c.children);
+  const textList = node.kind === "array" && node.children.every((c) => c.kind === "string");
+  let html = "";
+  if (leaves.length) {
+    html += leaves.map((c) => rowHtml(f, root, c, f.i18n ? child(frNode, c.path[c.path.length - 1]) : null, textList)).join("");
+  }
+  if (textList) {
+    html += `<div class="list-actions"><button class="tbtn" data-add='${esc(JSON.stringify(rel))}' data-root="${esc(root)}">+ Add line${f.i18n ? " (both languages)" : ""}</button></div>`;
+  }
+  // The French-only keys, so they can be seen
+  if (f.i18n && frNode?.children) {
+    const extra = frNode.children.filter((c) => !child(node, c.path[c.path.length - 1]) && !c.children);
+    html += extra.map((c) => `<div class="row" data-issue="error"><div class="key"><code>${esc(c.path.slice(1).join("."))}</code><p class="note" style="color:var(--danger)">Only in French</p></div><div class="missing">Missing</div>${fieldHtml(f.id, root, c, "fr")}</div>`).join("");
+  }
+  for (const g of groups) {
+    const gRel = f.i18n ? g.path.slice(1) : g.path;
+    html += `<section class="group"><h2>${esc(name(g))}<span class="mono">${esc(gRel.join("."))}</span></h2>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}
+      ${treeHtml(f, root, g, f.i18n ? child(frNode, g.path[g.path.length - 1]) : null, depth + 1)}</section>`;
+  }
+  return html;
+};
+
+const renderPage = () => {
+  const f = fileOf(S.file);
+  const page = $("page");
+  if (S.query) return renderSearch();
+  const sec = sectionsOf(f).find((s) => s.id === S.section);
+  const root = sec.root;
+  const tree = f.roots.find((r) => r.name === root).tree;
+  const enNode = sec.node;
+  const frNode = f.i18n ? at(tree, ["fr", sec.id]) : null;
+  page.style.setProperty("--cols", f.i18n ? "minmax(140px, 220px) 1fr 1fr" : "minmax(140px, 220px) 1fr");
+  const note = enNode.note ? `<p class="note">${esc(enNode.note)}</p>` : "";
+  const picker = `<label class="sr" for="sectionSelect">Section</label><select id="sectionSelect" class="sections-select">${sectionsOf(f).map((x) => `<option value="${esc(x.id)}"${x.id === sec.id ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select>`;
+  const head = `<div class="crumbs"><h1>${esc(sec.label)}</h1><span class="mono muted">${esc(f.file)}</span></div>${picker}${note}`;
+  const cols = f.i18n ? `<div class="colhead"><span>Key</span><span>English</span><span>Français</span></div>` : "";
+  const body = enNode.children
+    ? treeHtml(f, root, enNode, frNode, 0)
+    : rowHtml(f, root, enNode, frNode, false);
+  page.innerHTML = head + cols + body;
+  if (!GROWS) page.querySelectorAll("textarea").forEach(grow);
+};
+
+// Text fields fit their text: CSS field-sizing where the browser has it (Chromium),
+// else their height follows the text here
+const GROWS = CSS.supports("field-sizing", "content");
+const grow = (el) => {
+  el.style.height = "auto";
+  el.style.height = el.scrollHeight + 2 + "px";
+};
+
+// ── Search: every string, key and link of every file ────────────────────────
+const index = () => {
+  const out = [];
+  const walk = (f, root, n) => {
+    if (n.children) return n.children.forEach((c) => walk(f, root, c));
+    if (n.kind === "string" || n.kind === "number") out.push({ f, root, n, hay: `${n.path.join(".")} ${n.value}`.toLowerCase() });
+  };
+  S.files.forEach((f) => f.roots.forEach((r) => walk(f, r.name, r.tree)));
+  return out;
+};
+let IDX = [];
+const highlight = (text, q) => {
+  const i = text.toLowerCase().indexOf(q);
+  if (i < 0) return esc(text.length > 160 ? text.slice(0, 160) + "…" : text);
+  const s = Math.max(0, i - 50);
+  const end = i + q.length + 110;
+  return (s ? "…" : "") + esc(text.slice(s, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length, end)) + (end < text.length ? "…" : "");
+};
+const renderSearch = () => {
+  const q = S.query.toLowerCase();
+  const words = q.split(/\s+/).filter(Boolean);
+  const hits = IDX.filter((e) => words.every((w) => e.hay.includes(w))).slice(0, 200);
+  $("page").innerHTML = `<div class="crumbs"><h1>Search</h1><span class="muted">${hits.length === 200 ? "200+" : hits.length} result${hits.length === 1 ? "" : "s"} for “${esc(S.query)}”</span></div>` +
+    (hits.length
+      ? hits.map((h, i) => `<button class="result" data-hit="${i}"><span class="mono muted" style="overflow-wrap:anywhere">${esc(h.f.label)} · ${esc(h.n.path.join("."))}</span><span>${highlight(String(h.n.value), words[0] || "")}</span></button>`).join("")
+      : `<p class="empty">Nothing matches. Try a key like <span class="mono">caseStudies</span> or a word from the page.</p>`);
+  renderSearch.hits = hits;
+};
+
+// Jump to a field: switch file and section, then scroll to its row and flash it
+const reveal = (fileId, path) => {
+  const f = fileOf(fileId);
+  S.query = "";
+  $("q").value = "";
+  S.file = fileId;
+  const rel = f.i18n ? path.slice(1) : path;
+  const records = !f.i18n && f.roots.length === 1 && f.roots[0].tree.kind === "array";
+  S.section = f.i18n ? String(path[1]) : records ? String(path[0]) : f.roots.length > 1 ? (f.roots.find((r) => at(r.tree, path)) || f.roots[0]).name : f.roots[0].name;
+  render();
+  requestAnimationFrame(() => {
+    // The nearest row at or above the path (an issue can be about a group)
+    for (let n = rel.length; n > 0; n--) {
+      const want = JSON.stringify(rel.slice(0, n));
+      const row = [...document.querySelectorAll(".row")].find((r) => r.dataset.path === want);
+      if (row) {
+        row.scrollIntoView({ block: "center" });
+        row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+        row.querySelector("textarea, input")?.focus({ preventScroll: true });
+        return;
+      }
+    }
+  });
+};
+
+// ── Drawer: checks and changes ──────────────────────────────────────────────
+const renderDrawer = async () => {
+  const d = $("drawer");
+  $("checksBtn").setAttribute("aria-pressed", S.drawer === "checks");
+  $("diffBtn").setAttribute("aria-pressed", S.drawer === "diff");
+  if (!S.drawer) return delete d.dataset.open;
+  d.dataset.open = "";
+  const inner = $("drawerInner");
+  const close = `<button class="tbtn" data-close>Close</button>`;
+  if (S.drawer === "checks") {
+    const list = [...S.issues].sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1));
+    inner.innerHTML = `<h2>Checks ${close}</h2>` + (list.length
+      ? list.map((i, n) => `<button class="issue ${i.severity}" data-issue-n="${n}"><span>${esc(i.message)}</span><span class="where">${esc(fileOf(i.file).label)} · ${esc(i.path.join("."))}</span></button>`).join("")
+      : `<p class="empty">Every check passes: both languages have the same keys, every key figure is in the timeline, every skill has evidence and every project has its text.</p>`);
+    renderDrawer.list = list;
+  } else {
+    inner.innerHTML = `<h2>Changes since the last commit ${close}</h2><p class="muted">Loading…</p>`;
+    try {
+      const { stat, diff } = await api("/api/diff");
+      inner.innerHTML = `<h2>Changes since the last commit ${close}</h2>` + (diff
+        ? `<pre class="diff mono muted">${esc(stat)}</pre><hr style="border:0;border-top:1px solid var(--border);margin:12px 0"><pre class="diff">${diff.split("\n").map((l) => `<span class="${l.startsWith("+++") || l.startsWith("---") || l.startsWith("diff ") ? "file" : l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : l.startsWith("@@") ? "hunk" : ""}">${esc(l)}</span>`).join("\n")}</pre><p class="muted">Review, then commit and push to publish.</p>`
+        : `<p class="empty">No changes. Edits you save show up here, ready to commit.</p>`);
+    } catch (e) {
+      inner.innerHTML = `<h2>Changes ${close}</h2><p class="empty">${esc(e.message)}</p>`;
+    }
+  }
+};
+
+// ── Save bar ────────────────────────────────────────────────────────────────
+const renderSavebar = () => {
+  const n = S.dirty.size;
+  $("dirtyCount").textContent = `${n} unsaved change${n === 1 ? "" : "s"}`;
+  if (n) $("savebar").dataset.show = ""; else delete $("savebar").dataset.show;
+};
+
+const render = () => { renderTabs(); renderSide(); renderPage(); renderSavebar(); };
+
+// ── Editing ─────────────────────────────────────────────────────────────────
+const nodeFor = (k) => {
+  const [file, root, p] = k.split("|");
+  const path = JSON.parse(p);
+  return { file, root, path, node: at(fileOf(file).roots.find((r) => r.name === root).tree, path) };
+};
+
+const stage = (k, value) => {
+  const { file, root, path, node } = nodeFor(k);
+  if (value === node.value) S.dirty.delete(k);
+  else S.dirty.set(k, { file, root, path, value });
+  const field = document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.closest(".field");
+  const row = field?.closest(".row");
+  if (field) {
+    if (S.dirty.has(k)) field.dataset.changed = ""; else delete field.dataset.changed;
+    const meta = field.querySelector(".meta");
+    if (meta && node.kind === "string") {
+      const limit = seoLimit(path);
+      meta.children[0].textContent = S.dirty.has(k) ? "edited · Esc to revert" : "";
+      meta.children[1].textContent = limit ? `${value.length}/${limit}` : value.length > 80 ? value.length : "";
+      meta.children[1].className = limit && value.length > limit ? "over" : "";
+    }
+  }
+  if (row) {
+    if (row.querySelector("[data-changed]")) row.dataset.dirty = ""; else delete row.dataset.dirty;
+  }
+  renderSavebar();
+  renderSide();
+};
+
+const save = async () => {
+  if (!S.dirty.size) return;
+  const btn = $("save");
+  btn.disabled = true;
+  const byFile = new Map();
+  for (const d of S.dirty.values()) byFile.set(d.file, [...(byFile.get(d.file) || []), d]);
+  try {
+    for (const [fileId, list] of byFile) {
+      const f = fileOf(fileId);
+      const res = await api("/api/edit", { file: fileId, hash: f.hash, edits: list.map((d) => ({ op: "set", root: d.root, path: d.path, value: d.value })) });
+      S.files[S.files.indexOf(f)] = res.file;
+      S.issues = res.issues;
+      list.forEach((d) => S.dirty.delete(key(d.file, d.root, d.path)));
+    }
+    IDX = index();
+    const errors = S.issues.filter((i) => i.severity === "error").length;
+    toast(errors ? `Saved. ${errors} check${errors > 1 ? "s" : ""} fail: see Checks.` : S.issues.length ? `Saved. No errors, ${S.issues.length} warning${S.issues.length > 1 ? "s" : ""} in Checks.` : "Saved. All checks pass.");
+    render();
+    if (S.drawer) renderDrawer();
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+// Structural edits (add or remove a line) go straight to disk, in both languages
+const structural = async (root, rel, op) => {
+  const f = fileOf(S.file);
+  if ([...S.dirty.values()].some((d) => d.file === f.id)) await save();
+  if ([...S.dirty.values()].some((d) => d.file === f.id)) return;
+  const paths = f.i18n ? [["en", ...rel], ["fr", ...rel]] : [rel];
+  const edits = paths.map((path) => (op === "add" ? { op: "insert", root, path, value: "" } : { op: "remove", root, path }));
+  try {
+    const res = await api("/api/edit", { file: f.id, hash: f.hash, edits });
+    S.files[S.files.indexOf(f)] = res.file;
+    S.issues = res.issues;
+    IDX = index();
+    render();
+    if (op === "add") {
+      const list = at(res.file.roots.find((r) => r.name === root).tree, paths[0]);
+      reveal(f.id, list.children[list.children.length - 1].path);
+    }
+    toast(op === "add" ? "Line added: write it in both languages." : "Line removed.");
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+
+// ── Events (delegated) ──────────────────────────────────────────────────────
+$("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-file]");
+  if (!b) return;
+  S.file = b.dataset.file; S.section = null; S.query = ""; $("q").value = "";
+  render(); $("main").scrollTop = 0;
+});
+$("sections").addEventListener("click", (e) => {
+  const a = e.target.closest("[data-section]");
+  if (!a) return;
+  e.preventDefault();
+  S.section = a.dataset.section; S.query = ""; $("q").value = "";
+  render(); $("main").scrollTop = 0;
+});
+$("page").addEventListener("change", (e) => {
+  if (e.target.id !== "sectionSelect") return;
+  S.section = e.target.value; render(); $("main").scrollTop = 0;
+});
+$("page").addEventListener("input", (e) => {
+  const el = e.target;
+  if (!el.dataset.k) return;
+  if (el.type === "checkbox") { el.nextElementSibling.textContent = el.checked ? "Yes" : "No"; return stage(el.dataset.k, el.checked); }
+  if (el.type === "number") return el.value !== "" && stage(el.dataset.k, Number(el.value));
+  if (!GROWS) grow(el);
+  stage(el.dataset.k, el.value);
+});
+$("page").addEventListener("keydown", (e) => {
+  const el = e.target;
+  if (e.key === "Escape" && el.dataset?.k && S.dirty.has(el.dataset.k)) {
+    const { node } = nodeFor(el.dataset.k);
+    if (el.type === "checkbox") el.checked = node.value; else el.value = node.value;
+    stage(el.dataset.k, node.value);
+    e.stopPropagation();
+  }
+});
+$("page").addEventListener("click", (e) => {
+  const hit = e.target.closest("[data-hit]");
+  if (hit) { const h = renderSearch.hits[hit.dataset.hit]; return reveal(h.f.id, h.n.path); }
+  const add = e.target.closest("[data-add]");
+  if (add) return structural(add.dataset.root, JSON.parse(add.dataset.add), "add");
+  const rm = e.target.closest("[data-remove]");
+  if (rm) return structural(rm.dataset.root, JSON.parse(rm.dataset.remove), "remove");
+});
+$("drawer").addEventListener("click", (e) => {
+  if (e.target.closest("[data-close]")) { S.drawer = null; return renderDrawer(); }
+  const i = e.target.closest("[data-issue-n]");
+  if (i) { const it = renderDrawer.list[i.dataset.issueN]; reveal(it.file, it.path); }
+});
+$("checksBtn").addEventListener("click", () => { S.drawer = S.drawer === "checks" ? null : "checks"; renderDrawer(); });
+$("diffBtn").addEventListener("click", () => { S.drawer = S.drawer === "diff" ? null : "diff"; renderDrawer(); });
+$("save").addEventListener("click", save);
+$("discard").addEventListener("click", () => { S.dirty.clear(); render(); toast("Changes discarded."); });
+
+let searchTimer;
+$("q").addEventListener("input", (e) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { S.query = e.target.value.trim(); renderSide(); renderPage(); $("main").scrollTop = 0; }, 80);
+});
+$("q").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.querySelector("[data-hit]")?.click();
+  if (e.key === "Escape") { e.target.value = ""; S.query = ""; render(); }
+});
+document.addEventListener("keydown", (e) => {
+  const cmd = e.metaKey || e.ctrlKey;
+  if (cmd && e.key.toLowerCase() === "k") { e.preventDefault(); $("q").focus(); $("q").select(); }
+  if (cmd && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
+  if (e.key === "Escape" && S.drawer && !e.defaultPrevented) { S.drawer = null; renderDrawer(); }
+});
+window.addEventListener("beforeunload", (e) => { if (S.dirty.size) { e.preventDefault(); e.returnValue = ""; } });
+
+// Reload from disk when the window comes back (an edit made in the code editor)
+window.addEventListener("focus", async () => {
+  if (S.dirty.size) return;
+  try {
+    const data = await api("/api/content");
+    if (JSON.stringify(data.files.map((f) => f.hash)) === JSON.stringify(S.files.map((f) => f.hash))) return;
+    S.files = data.files; S.issues = data.issues; IDX = index(); render();
+    toast("Reloaded: the files changed on disk.");
+  } catch {}
+});
+
+// ── Start ───────────────────────────────────────────────────────────────────
+(async () => {
+  try {
+    const data = await api("/api/content");
+    S.files = data.files; S.issues = data.issues; IDX = index();
+    render();
+  } catch (e) {
+    $("page").innerHTML = `<p class="empty">Couldn't read the content: ${esc(e.message)}</p>`;
+  }
+})();
+</script>
+</body>
+</html>

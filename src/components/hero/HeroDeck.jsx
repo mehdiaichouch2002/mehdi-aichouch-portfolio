@@ -194,11 +194,15 @@ const HeroDeck = forwardRef(({ className = "", style }, ref) => {
                   <img
                     src={store.lg}
                     srcSet={`${store.sm} 560w, ${store.lg} 1040w`}
-                    sizes="(min-width: 1280px) 34vw, (min-width: 768px) 60vw, 90vw"
+                    // The rendered width: about 68vw on phones, 60vw on tablets, 390px
+                    // from xl (measured). Too large a guess sent phones the 1040 file.
+                    sizes="(min-width: 1280px) 390px, (min-width: 768px) 60vw, 68vw"
                     width="1040"
                     height="650"
                     alt={t("home.deck.desktopAlt").replace("{title}", store.title)}
-                    loading={i === 0 ? "eager" : "lazy"}
+                    // Every window is in the first screen (any one of them can be the
+                    // LCP): lazy loading only delayed them. The front one goes first.
+                    loading="eager"
                     fetchpriority={i === 0 ? "high" : undefined}
                     decoding="async"
                     className="deck-shot"

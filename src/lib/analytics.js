@@ -4,6 +4,8 @@
 // Consent Mode keeps every storage type denied, so GA sets no cookies and only
 // receives anonymous, cookieless pings. If a consent banner is added later, call
 // gtag("consent", "update", { analytics_storage: "granted" }) from it.
+import { whenIdle } from "./idle";
+
 const ID = process.env.REACT_APP_GA_MEASUREMENT_ID;
 
 export const startAnalytics = () => {
@@ -31,6 +33,5 @@ export const startAnalytics = () => {
     document.head.appendChild(script);
   };
 
-  if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 4000 });
-  else setTimeout(load, 2500);
+  whenIdle(load, { timeout: 4000, fallback: 2500 });
 };

@@ -22,7 +22,9 @@
     "build": "react-scripts build && node scripts/seo/prerender.js",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "perf:motion": "node scripts/perf/motion-budget.js"
+    "perf:motion": "node scripts/perf/motion-budget.js",
+    "admin": "node scripts/admin/server.js",
+    "test:admin": "node --test scripts/admin/source.test.js scripts/admin/checks.test.js"
   },
   "jest": {
     "moduleNameMapper": {

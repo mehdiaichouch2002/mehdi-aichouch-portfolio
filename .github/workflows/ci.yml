@@ -1,0 +1,38 @@
+# Runs on every push and pull request: the page tests, the admin's tests, and the
+# production build, whose prerender step checks its own output (one <h1>, canonical,
+# alt texts, JSON-LD, unique titles) and fails the build when one is wrong. Vercel
+# deploys main whatever this says, so check it before merging.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Page tests
+        run: npx react-scripts test --watchAll=false
+        env:
+          CI: true
+      - name: Admin tests
+        run: npm run test:admin
+      - name: Build and prerender
+        run: npm run build
+        env:
+          CI: false

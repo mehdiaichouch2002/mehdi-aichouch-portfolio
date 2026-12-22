@@ -1,5 +1,6 @@
 import { cancelFrame, frame } from "motion/react";
 import { hasFinePointer } from "./motion";
+import { whenIdle } from "./idle";
 
 // Inertial smooth scrolling (Lenis), desktop only: touch devices keep native
 // scrolling, which already has momentum and feels wrong when hijacked. Loaded as
@@ -51,10 +52,10 @@ export const startSmoothScroll = () => {
       frame.update(step, true);
     });
 
-  const id = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 2000 }) : setTimeout(run, 600);
+  const cancelIdle = whenIdle(run);
   return () => {
     cancelled = true;
-    (window.cancelIdleCallback || clearTimeout)(id);
+    cancelIdle();
     cancelFrame(step);
     observer?.disconnect();
     lenis?.destroy();

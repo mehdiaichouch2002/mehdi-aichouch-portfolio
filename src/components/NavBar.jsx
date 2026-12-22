@@ -9,6 +9,7 @@ import ScrollProgress from "./common/ScrollProgress";
 import { scrollToTarget } from "../lib/smoothScroll";
 import NavWave from "./NavWave";
 import { DUR, EASE } from "../lib/motion";
+import { whenIdle } from "../lib/idle";
 
 // Section links are plain anchors: CSS scroll-behavior + scroll-padding-top (index.css)
 // handle the smooth scroll and the header offset, and reduced motion turns smoothing off.
@@ -97,7 +98,8 @@ const LanguageSwitch = () => {
       href={langPath(target)}
       hrefLang={target}
       lang={target}
-      aria-label={ENDONYM[target]}
+      // The name holds the code the tiles show (WCAG 2.5.3, label in name)
+      aria-label={`${ENDONYM[target]} (${code})`}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab/window: let it be
         e.preventDefault();
@@ -137,17 +139,27 @@ const useActiveSection = () => {
       for (const [link, top] of tops) if (top - NAV_HEIGHT - 120 <= scrollY) current = link;
       setActive(current); // React skips the render when the value is unchanged
     };
-    const onScroll = () => frame.read(update);
+    // Nothing is read during the load: reading scrollY or offsets then forced a
+    // style and layout pass over the whole document (about 60 ms on a phone), and
+    // at the top the answer is the hero ("home", the initial state) anyway. Scroll
+    // events cover a #hash jump; one read once the page is idle covers a scroll
+    // position the browser restored before this listener existed.
+    let started = false;
+    const onScroll = () => {
+      started = true;
+      frame.read(update);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    // Re-measure when the page grows: on the first frame only the hero exists, so the
-    // page counts as "scrolled to the bottom" until the other sections mount
+    const cancelIdle = whenIdle(onScroll);
+    // Re-measure when the page grows or shrinks (sections mounting, the walkthrough
+    // switching between its pinned and static layouts)
     const ro = new ResizeObserver(() => {
       tops = null;
-      onScroll();
+      if (started) frame.read(update);
     });
     ro.observe(document.body);
-    onScroll(); // first read in a frame, not during mount (avoids a forced reflow)
     return () => {
+      cancelIdle();
       window.removeEventListener("scroll", onScroll);
       ro.disconnect();
       cancelFrame(update);

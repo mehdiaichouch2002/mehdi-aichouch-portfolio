@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, within, act, waitFor } from "@testing-library/react";
 import ScrollProgress from "./components/common/ScrollProgress";
 import App from "./App";
+import KEY_FIGURES from "./data/keyFigures";
 
 describe("App smoke test", () => {
   test("renders all main sections", () => {
@@ -54,7 +55,7 @@ describe("Language switcher", () => {
   test("switches the UI to French", () => {
     render(<App />);
 
-    fireEvent.click(screen.getAllByRole("link", { name: "Français" })[0]);
+    fireEvent.click(screen.getAllByRole("link", { name: /^Français/ })[0]);
 
     expect(
       screen.getByRole("heading", { level: 1, name: /développeur shopify\s& magento\. de la donnée au panier/i })
@@ -63,14 +64,14 @@ describe("Language switcher", () => {
 
   test("links to the other language, named in that language", () => {
     render(<App />);
-    const toFrench = screen.getAllByRole("link", { name: "Français" })[0];
+    const toFrench = screen.getAllByRole("link", { name: /^Français/ })[0];
     expect(toFrench).toHaveAttribute("href", "/fr");
     expect(toFrench).toHaveAttribute("hreflang", "fr");
 
     fireEvent.click(toFrench);
 
     // The switch now offers English, and takes the page back to it
-    fireEvent.click(screen.getAllByRole("link", { name: "English" })[0]);
+    fireEvent.click(screen.getAllByRole("link", { name: /^English/ })[0]);
     expect(window.location.pathname).toBe("/");
     expect(document.documentElement.lang).toBe("en");
   });
@@ -90,7 +91,7 @@ describe("SEO", () => {
     expect(window.location.pathname).toBe("/");
     expect(document.title).toMatch(/^Mehdi Aichouch \| Shopify & Magento 2 Developer/);
 
-    fireEvent.click(screen.getAllByRole("link", { name: "Français" })[0]);
+    fireEvent.click(screen.getAllByRole("link", { name: /^Français/ })[0]);
 
     expect(window.location.pathname).toBe("/fr");
     expect(document.documentElement.lang).toBe("fr");
@@ -363,17 +364,13 @@ describe("Order walkthrough", () => {
 });
 
 describe("Experience changelog", () => {
-  // Key figures from the resume bullets: rewriting the timeline must keep every one
-  const FIGURES = {
-    en: ["50,000+ monthly users", "95 on Google PageSpeed", "45%", "50,000+ lines", "25+ employees", "15+ REST endpoints", "halving response times", "70% of manual HR work", "4 languages"],
-    fr: ["50 000+ utilisateurs mensuels", "au-dessus de 95", "-45 %", "50 000+ lignes", "25+ collaborateurs", "15+ endpoints REST", "divisé par deux", "-70 %", "4 langues"],
-  };
+  // Key figures from the resume bullets (src/data/keyFigures.js): rewriting the timeline must keep every one
 
   test.each(["en", "fr"])("keeps every key figure of the resume (%s)", (lang) => {
     if (lang === "fr") window.history.replaceState(null, "", "/fr");
     render(<App />);
     const timeline = document.getElementById("experience").textContent;
-    for (const figure of FIGURES[lang]) expect({ figure, found: timeline.includes(figure) }).toEqual({ figure, found: true });
+    for (const figure of KEY_FIGURES[lang]) expect({ figure, found: timeline.includes(figure) }).toEqual({ figure, found: true });
   });
 
   test("shows outcomes first, with the full list in a closed disclosure", () => {
