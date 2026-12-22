@@ -1,10 +1,11 @@
-import { startTransition, Suspense, useEffect, useState } from "react";
+import { lazy, startTransition, Suspense, useEffect, useState } from "react";
 import { domMax, LazyMotion, MotionConfig } from "motion/react";
 import About from "./components/About";
 import Skills from "./components/Skills";
 import Home from "./components/Home";
 import NavBar from "./components/NavBar";
 import Portfolio from "./components/Portfolio";
+import { loadOrderStory } from "./components/story/load";
 import Experience from "./components/Experience";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
@@ -46,6 +47,9 @@ const useBelowFold = (prerendered) => {
   return ready;
 };
 
+// The walkthrough is its own chunk, fetched when it comes near (see story/load.js)
+const OrderStory = lazy(loadOrderStory);
+
 // One hydration unit per section
 const Section = ({ children }) => <Suspense fallback={null}>{children}</Suspense>;
 
@@ -78,6 +82,7 @@ function App({ prerendered = false, initialLang, initialPath }) {
                 {belowFold && (
                   <>
                     <Section><About /></Section>
+                    <Section><OrderStory /></Section>
                     <Section><Portfolio /></Section>
                     <Section><Skills /></Section>
                     <Section><Experience /></Section>

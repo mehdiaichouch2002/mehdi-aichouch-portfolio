@@ -73,6 +73,9 @@ for (const ext of [".webp", ".avif", ".png", ".jpg", ".jpeg", ".gif", ".svg"]) {
 
 const React = require("react");
 const { renderToString } = require("react-dom/server");
+// Lazy sections render synchronously here: story/load.js hands React.lazy the
+// module from this table instead of importing it
+globalThis.__PRERENDER__ = { OrderStory: require(path.join(SRC, "components/story/OrderStory.jsx")) };
 const App = require(path.join(SRC, "App.jsx")).default;
 const translations = require(path.join(SRC, "i18n/translations.js")).default;
 const projects = require(path.join(SRC, "data/projects.js")).default;

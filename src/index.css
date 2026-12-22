@@ -826,6 +826,113 @@ html.lenis.lenis-stopped {
   to { transform: scaleX(1); }
 }
 
+/* "One order, end to end" (components/story/OrderStory.jsx). The pinned layout:
+   a tall track, a sticky stage under the nav. The cards move on every scroll frame
+   while the story is pinned, so they keep their own layers meanwhile. */
+.story-track { height: 220vh; }
+@media (min-width: 1024px) { .story-track { height: 300vh; } }
+.story-pin { height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h)); }
+.story-card {
+  transform-origin: 50% 0%;
+  will-change: transform, opacity;
+}
+.story-card[data-far] { display: none; }
+.story-caption {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.story-caption[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.story-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: var(--radius-sm, 6px);
+  background: rgb(var(--accent));
+  color: rgb(var(--bg));
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.story-btn-done {
+  background: rgb(var(--surface-2));
+  color: rgb(var(--text));
+  box-shadow: inset 0 0 0 1px rgb(var(--border-strong));
+}
+.story-line-down,
+.story-line-up {
+  transform: scaleY(0);
+}
+.story-dot {
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.story-dot[data-on] {
+  border-color: rgb(var(--accent));
+  background: rgb(var(--accent));
+}
+/* Same holds and poses as the stops (PROGRESS/POSITION and StageCard in
+   OrderStory.jsx): below, front, back in depth, gone */
+@keyframes story-card-0 {
+  0%, 10% { transform: none; opacity: 1; }
+  22% { transform: translateY(-9%) translateZ(-160px) scale(0.94); opacity: 0.3; }
+  38%, 100% { transform: translateY(-13%) translateZ(-230px) scale(0.92); opacity: 0; }
+}
+@keyframes story-card-1 {
+  0%, 10% { transform: translateY(70%) scale(0.96); opacity: 0; }
+  22%, 32% { transform: none; opacity: 1; }
+  44% { transform: translateY(-9%) translateZ(-160px) scale(0.94); opacity: 0.3; }
+  60%, 100% { transform: translateY(-13%) translateZ(-230px) scale(0.92); opacity: 0; }
+}
+@keyframes story-card-2 {
+  0%, 32% { transform: translateY(70%) scale(0.96); opacity: 0; }
+  44%, 54% { transform: none; opacity: 1; }
+  66% { transform: translateY(-9%) translateZ(-160px) scale(0.94); opacity: 0.3; }
+  83%, 100% { transform: translateY(-13%) translateZ(-230px) scale(0.92); opacity: 0; }
+}
+@keyframes story-card-3 {
+  0%, 54% { transform: translateY(70%) scale(0.96); opacity: 0; }
+  66%, 76% { transform: none; opacity: 1; }
+  90% { transform: translateY(-9%) translateZ(-160px) scale(0.94); opacity: 0.3; }
+  100% { transform: translateY(-9%) translateZ(-160px) scale(0.94); opacity: 0.3; }
+}
+@keyframes story-card-4 {
+  0%, 76% { transform: translateY(70%) scale(0.96); opacity: 0; }
+  90%, 100% { transform: none; opacity: 1; }
+}
+/* Same holds as the stops (PROGRESS/POSITION in OrderStory.jsx) */
+@keyframes story-down {
+  0%, 10% { transform: scaleY(0); }
+  22%, 32% { transform: scaleY(0.3333); }
+  44%, 54% { transform: scaleY(0.6667); }
+  66%, 100% { transform: scaleY(1); }
+}
+@keyframes story-up {
+  0%, 76% { transform: scaleY(0); }
+  90%, 100% { transform: scaleY(1); }
+}
+@supports (animation-timeline: view()) {
+  .story-track[data-css] { view-timeline: --order block; }
+  .story-track[data-css] .story-card,
+  .story-track[data-css] .story-line-down,
+  .story-track[data-css] .story-line-up {
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --order;
+    animation-range: contain 0% contain 100%;
+  }
+  .story-track[data-css] .story-line-down { animation-name: story-down; }
+  .story-track[data-css] .story-line-up { animation-name: story-up; }
+  .story-track[data-css] .story-card-0 { animation-name: story-card-0; }
+  .story-track[data-css] .story-card-1 { animation-name: story-card-1; }
+  .story-track[data-css] .story-card-2 { animation-name: story-card-2; }
+  .story-track[data-css] .story-card-3 { animation-name: story-card-3; }
+  .story-track[data-css] .story-card-4 { animation-name: story-card-4; }
+}
+
 /* Scroll-driven animations, off the main thread (Chromium, Safari). Each has a
    Motion fallback for browsers without them; the components switch after mount
    (lib/scrollTimeline.js). Ranges are written as view-timeline offsets: "cover 0%"
@@ -907,6 +1014,9 @@ html.lenis.lenis-stopped {
   }
   /* Scroll-driven ones follow the scroll, not the clock: they stay */
   .st-word,
+  .story-line-down,
+  .story-line-up,
+  .story-card,
   .scroll-bar[data-css],
   .xp-line[data-css],
   .parallax-css {
