@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, startTransition, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { BsX } from "react-icons/bs";
 import { FiMessageSquare } from "react-icons/fi";
@@ -37,9 +37,13 @@ export default function AIChatAssistant() {
   // Lives here, not in the panel, so the conversation survives closing it
   const chat = useChat();
 
+  // In a transition: the palette's Suspense boundary below may not be hydrated yet
+  // when this runs, and an urgent update to it makes React throw away its hydration
+  // (error #421)
   useEffect(() => {
     if (!finePointer()) return;
-    setShortcut(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K");
+    const key = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K";
+    startTransition(() => setShortcut(key));
   }, []);
 
   const openPalette = useCallback((fromLauncher) => {

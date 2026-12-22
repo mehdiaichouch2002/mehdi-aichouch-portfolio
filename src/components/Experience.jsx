@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { m, useAnimate, useScroll, useSpring } from "motion/react";
 import { FiChevronDown } from "react-icons/fi";
 import { useLanguage } from "../context/LanguageContext";
@@ -6,6 +6,7 @@ import SectionHeader from "./common/SectionHeader";
 import Reveal from "./motion/Reveal";
 import { DUR, EASE } from "../lib/motion";
 import { entryUses } from "../data/skillUses";
+import { supportsScrollTimeline } from "../lib/scrollTimeline";
 
 // The full list of a role's changes, behind a native <details>: closed in the
 // prerendered HTML, works without JavaScript. With it, the list fades in when
@@ -39,8 +40,12 @@ const Experience = () => {
   const education = t("education");
   const certification = t("certification");
   const listRef = useRef(null);
-  // 0 → 1 while the list crosses the middle of the viewport; drives the accent line (scaleY only)
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 60%", "end 60%"] });
+  // 0 → 1 while the list crosses the middle of the viewport; drives the accent line
+  // (scaleY only). A CSS view timeline where the browser has one (.xp-line[data-css],
+  // switched after mount), else Motion's useScroll with a spring.
+  const [css, setCss] = useState(false);
+  useEffect(() => setCss(supportsScrollTimeline()), []);
+  const { scrollYProgress } = useScroll({ target: css ? undefined : listRef, offset: ["start 60%", "end 60%"] });
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
   return (
@@ -52,13 +57,21 @@ const Experience = () => {
 
         <div>
           {/* Jobs keep their dates; diplomas below don't */}
-          <ol ref={listRef} className="relative">
+          <ol ref={listRef} className="xp-list relative" data-css={css || undefined}>
             <span className="absolute bottom-2 left-[5px] top-2 w-px bg-line" aria-hidden="true" />
-            <m.span
-              style={{ scaleY: progress }}
-              className="absolute bottom-2 left-[5px] top-2 w-px origin-top bg-gradient-to-b from-accent via-accent to-accent/0"
-              aria-hidden="true"
-            />
+            {css ? (
+              <span
+                data-css=""
+                className="xp-line absolute bottom-2 left-[5px] top-2 w-px origin-top bg-gradient-to-b from-accent via-accent to-accent/0"
+                aria-hidden="true"
+              />
+            ) : (
+              <m.span
+                style={{ scaleY: progress }}
+                className="xp-line absolute bottom-2 left-[5px] top-2 w-px origin-top bg-gradient-to-b from-accent via-accent to-accent/0"
+                aria-hidden="true"
+              />
+            )}
             {experience.map((job) => (
               <Reveal as="li" key={job.id} data-uses={entryUses(job.id)} className="relative pb-14 pl-10 last:pb-0 sm:pl-12">
                 <span className="absolute left-0 top-[0.4rem] h-[11px] w-[11px] rounded-full border border-line-strong bg-canvas" aria-hidden="true" />

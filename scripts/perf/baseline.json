@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-22T02:38:33.774Z",
+  "profiles": {
+    "desktop": [
+      {
+        "name": "scroll page",
+        "frames": 619,
+        "p50": 16.7,
+        "p95": 33.2,
+        "max": 66.6,
+        "loafCount": 0,
+        "loafMax": 0,
+        "loafWork": 0,
+        "loafWorst": {
+          "duration": 54,
+          "work": 8,
+          "blocking": 0,
+          "toRender": 46,
+          "render": 6,
+          "styleLayout": 2,
+          "scripts": []
+        },
+        "styleMs": 653.2,
+        "layoutMs": 88.2
+      },
+      {
+        "name": "hover work cards",
+        "frames": 686,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 49.9,
+        "loafCount": 0,
+        "loafMax": 0,
+        "loafWork": 0,
+        "loafWorst": null,
+        "styleMs": 343.2,
+        "layoutMs": 29
+      },
+      {
+        "name": "hover 3 skills",
+        "frames": 186,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 33.4,
+        "loafCount": 0,
+        "loafMax": 0,
+        "loafWork": 0,
+        "loafWorst": null,
+        "styleMs": 55.8,
+        "layoutMs": 13.7
+      },
+      {
+        "name": "case study open+scroll",
+        "frames": 356,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 50.2,
+        "loafCount": 1,
+        "loafMax": 54,
+        "loafWork": 54,
+        "loafWorst": {
+          "duration": 86,
+          "work": 86,
+          "blocking": 32,
+          "toRender": 60,
+          "render": 15,
+          "styleLayout": 11,
+          "scripts": [
+            "DOMWindow.onkeydown 55ms"
+          ]
+        },
+        "styleMs": 110.5,
+        "layoutMs": 29.3
+      },
+      {
+        "name": "command palette",
+        "frames": 161,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 33.4,
+        "loafCount": 0,
+        "loafMax": 0,
+        "loafWork": 0,
+        "loafWorst": {
+          "duration": 50,
+          "work": 42,
+          "blocking": 0,
+          "toRender": 15,
+          "render": 20,
+          "styleLayout": 15,
+          "scripts": [
+            "DIV#root.onkeydown 7ms"
+          ]
+        },
+        "styleMs": 44.7,
+        "layoutMs": 15.1
+      }
+    ],
+    "phone": [
+      {
+        "name": "scroll page",
+        "frames": 4581,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 266.8,
+        "loafCount": 14,
+        "loafMax": 193,
+        "loafWork": 193,
+        "loafWorst": {
+          "duration": 176,
+          "work": 176,
+          "blocking": 125,
+          "toRender": 14,
+          "render": 3,
+          "styleLayout": 160,
+          "scripts": [
+            "MessagePort.onmessage 12ms"
+          ]
+        },
+        "styleMs": 4223.7,
+        "layoutMs": 430.5
+      },
+      {
+        "name": "tap 3 skills",
+        "frames": 208,
+        "p50": 16.7,
+        "p95": 50,
+        "max": 183.5,
+        "loafCount": 10,
+        "loafMax": 151,
+        "loafWork": 152,
+        "loafWorst": {
+          "duration": 151,
+          "work": 152,
+          "blocking": 88,
+          "toRender": 13,
+          "render": 92,
+          "styleLayout": 46,
+          "scripts": [
+            "FrameRequestCallback 14ms"
+          ]
+        },
+        "styleMs": 300,
+        "layoutMs": 44
+      },
+      {
+        "name": "case study open+scroll",
+        "frames": 322,
+        "p50": 16.7,
+        "p95": 50,
+        "max": 316.6,
+        "loafCount": 7,
+        "loafMax": 295,
+        "loafWork": 295,
+        "loafWorst": {
+          "duration": 306,
+          "work": 313,
+          "blocking": 246,
+          "toRender": 159,
+          "render": 68,
+          "styleLayout": 79,
+          "scripts": [
+            "DOMWindow.onkeydown 144ms",
+            "FrameRequestCallback 21ms"
+          ]
+        },
+        "styleMs": 493,
+        "layoutMs": 175.3
+      },
+      {
+        "name": "command palette",
+        "frames": 148,
+        "p50": 16.7,
+        "p95": 50.1,
+        "max": 166.7,
+        "loafCount": 7,
+        "loafMax": 159,
+        "loafWork": 159,
+        "loafWorst": {
+          "duration": 221,
+          "work": 221,
+          "blocking": 168,
+          "toRender": 27,
+          "render": 83,
+          "styleLayout": 111,
+          "scripts": [
+            "DIV#root.onkeydown 23ms"
+          ]
+        },
+        "styleMs": 168.5,
+        "layoutMs": 88.1
+      }
+    ]
+  },
+  "bundle": {
+    "mainJsGzip": 152671,
+    "mainCssGzip": 12800
+  },
+  "lighthouse": {
+    "performance": 84,
+    "lcpMs": 3678,
+    "tbtMs": 273,
+    "cls": 0,
+    "runs": [
+      {
+        "performance": 84,
+        "lcpMs": 3632,
+        "tbtMs": 273,
+        "cls": 0
+      },
+      {
+        "performance": 83,
+        "lcpMs": 3678,
+        "tbtMs": 285,
+        "cls": 0
+      },
+      {
+        "performance": 85,
+        "lcpMs": 3782,
+        "tbtMs": 213,
+        "cls": 0
+      }
+    ]
+  }
+}

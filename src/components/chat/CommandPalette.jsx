@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { m } from "motion/react";
 import { FiArrowLeft, FiCornerDownLeft, FiSearch } from "react-icons/fi";
 import { useLanguage } from "../../context/LanguageContext";
@@ -9,7 +9,11 @@ import SKILL_USES, { skillToken } from "../../data/skillUses";
 import { scrollToTarget } from "../../lib/smoothScroll";
 import { DUR, EASE } from "../../lib/motion";
 import { warmUpChat } from "../../services/chatService";
-import { AssistantBubble, UserBubble } from "./ChatPanel";
+// The answer bubbles (and the markdown renderer behind them) load only when the
+// AI is asked: evaluating them made opening the palette a long frame on phones
+const loadBubbles = () => import("./ChatPanel");
+const UserBubble = lazy(() => loadBubbles().then((mod) => ({ default: mod.UserBubble })));
+const AssistantBubble = lazy(() => loadBubbles().then((mod) => ({ default: mod.AssistantBubble })));
 
 // The command palette: instant local results first (no network), the AI
 // assistant only when the visitor asks it (Tab, or Enter on the "Ask the AI" row),
@@ -205,7 +209,10 @@ export default function CommandPalette({ onClose, origin, chat }) {
 
   // The connection to the AI API opens only once asking it is one key away
   useEffect(() => {
-    if (current?.group === "ask" || mode === "ask") warmUpChat();
+    if (current?.group === "ask" || mode === "ask") {
+      warmUpChat();
+      loadBubbles();
+    }
   }, [current, mode]);
 
   // Keep the active row in view
@@ -374,6 +381,7 @@ export default function CommandPalette({ onClose, origin, chat }) {
             </div>
           ) : (
             <div className="space-y-3 p-4" aria-live="polite">
+              <Suspense fallback={null}>
               {chat.messages.map((msg, i) =>
                 msg.role === "user" ? (
                   <UserBubble key={i} text={msg.content} />
@@ -381,6 +389,7 @@ export default function CommandPalette({ onClose, origin, chat }) {
                   <AssistantBubble key={i} text={msg.content} streaming={chat.streaming && i === chat.messages.length - 1} />
                 )
               )}
+              </Suspense>
               <div ref={chat.messagesEndRef} />
               {sources.length > 0 && (
                 <div>
